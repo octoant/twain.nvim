@@ -1,1 +1,1 @@
-# typewise.nvim
+# twain.nvim
