@@ -1,0 +1,32 @@
+# Versions and the changelog come from the commit messages (Conventional
+# Commits). On every push, release-please keeps a release pull request up to
+# date: the next version, decided by the commits since the last release
+# (`feat` bumps the minor version, `fix` the patch, `feat!` the major once at
+# 1.0), and the CHANGELOG.md entries for them. Merging that pull request tags
+# the commit (`vX.Y.Z`) and publishes a GitHub release.
+name: Relase
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          # A pull request opened with GITHUB_TOKEN starts no workflows, so CI
+          # would never run on the release pull request and required checks
+          # would block it. With a personal access token in the
+          # RELEASE_PLEASE_TOKEN secret, CI runs there as on any other.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
