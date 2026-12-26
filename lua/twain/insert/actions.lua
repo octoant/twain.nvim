@@ -16,6 +16,7 @@
 ---   * <Space> between brackets pads both sides: `( ‸ )`;
 ---   * <BS> between a pair, or between the padding, deletes both halves;
 ---   * <CR> between brackets puts the closing one on its own line;
+---   * per language: `<>` generics, `||` closure parameters.
 --- Which keys are mapped, and where, is `twain.insert`'s business.
 local closers = require("twain.closers")
 local config = require("twain.config")
@@ -26,12 +27,16 @@ local text = require("twain.text")
 
 local M = {}
 
---- Whether the cursor sits between the two halves of a pair that <BS> deletes
---- at once: a bracket or quote pair (`(‸)`, `"‸"`). Any such pair counts, not
+--- Whether the cursor sits between the two halves of a pair that <BS>
+--- deletes at once: a shared bracket or quote pair (`(‸)`, `"‸"`), or a pair
+--- of the language at the cursor (`<‸>` in Java). Any such pair counts, not
 --- only those twain inserted, as in most editors.
 ---@param ctx twain.Context
 ---@return boolean
-local function deletes_as_whole(ctx) return delimiters.is_pair(ctx.prev .. ctx.next) end
+local function deletes_as_whole(ctx)
+  return delimiters.is_pair(ctx.prev .. ctx.next)
+    or (ctx.next ~= "" and (ctx.language.pairs or {})[ctx.prev] == ctx.next)
+end
 
 --- Whether the cursor sits inside the padding of a bracket pair: `( ‸ )`,
 --- where <BS> removes both spaces.
@@ -119,6 +124,48 @@ function M.space()
     return keycodes.ABBREVIATION .. keycodes.SPACE
   end
   return keycodes.SPACE .. keycodes.SPACE .. keycodes.left()
+end
+
+--- The opening character of the language's pair that `char` closes, if
+--- `char` is the closer of one. Pairs whose halves are the same (`||`) do
+--- not count: there `char` is an opener.
+---@param language twain.Language
+---@param char string
+---@return string? opening character of the language's pair that `char` closes
+local function closing_of(language, char)
+  for open, close in pairs(language.pairs or {}) do
+    if close == char and open ~= close then
+      return open
+    end
+  end
+end
+
+--- A character that only some languages give a meaning, decided by the
+--- language at the cursor. In order:
+---   1. the opener of a language pair (`<` in Java, `|` in Rust): as `open`;
+---   2. the closer of a language pair, with a tracked closer right after
+---      the cursor: steps over it (`List<T‸>` + `>`);
+---   3. the closer of a language pair elsewhere: as `close` (fly, padding);
+---   4. otherwise a plain character. This is the case in a buffer where the
+---      key was mapped for an injected language but the cursor is outside
+---      it.
+---@param char string
+---@return string keys
+function M.language_key(char)
+  local ctx = engine.at_cursor(char .. char)
+  if not ctx then
+    return char
+  end
+  local language = ctx.language
+  local close = (language.pairs or {})[char]
+  if close then
+    return M.open(char, close)
+  elseif closing_of(language, char) and closers.after_cursor(char) then
+    return M.close(char) -- `f<T` + `>` steps over the `>` it inserted
+  elseif closing_of(language, char) then
+    return M.close(char)
+  end
+  return char
 end
 
 --- <BS>. Both halves of a pair around the cursor go, or both spaces of

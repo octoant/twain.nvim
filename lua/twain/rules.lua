@@ -8,14 +8,17 @@
 --- most of the time it returns nil.
 ---
 --- Order matters. Rules about *what the character means* run first: an
---- escaped `\(`, a quote inside a string, an apostrophe in `don't`. Rules
+--- escaped `\(`, a quote inside a string, an apostrophe in `don't`, then the
+--- rules of the language (`<` of generics, `'` of Rust lifetimes). Rules
 --- about *where it is typed* run last: what follows the cursor, whether a
 --- closing character is already waiting. Meaning comes first because it can
---- rule out a pair whatever the position, while position only matters for a
---- character that really opens something.
+--- rule out a pair whatever the position, while position only matters for
+--- a character that really opens something.
 ---
---- `M.meaning` and `M.position` hold the rules, which the engine runs in
---- that order. Every rule has a name that `disable` turns off.
+--- `M.meaning` and `M.position` hold the rules shared by every language. A
+--- language describes its own with data (`language.rules`, see
+--- `twain.PairRule`); `M.of_language` turns that data into rules that run
+--- between the two lists. Every rule has a name that `disable` turns off.
 local text = require("twain.text")
 
 local M = {}
@@ -55,17 +58,32 @@ local function quote_in_text(ctx)
   end
 end
 
+--- Whether `value` is in `list`, where `"*"` stands for every value and nil
+--- for none: the shape of `language.string_prefixes` entries.
+---@param list string[]|"*"|nil
+---@param value string
+---@return boolean
+local function contains(list, value)
+  return list == "*" or (type(list) == "table" and vim.tbl_contains(list, value))
+end
+
 --- Right after an identifier a quote is an apostrophe (`don't`) or a prime
---- (`x'` in Haskell or maths), so it does not pair.
+--- (`x'` in Haskell or maths), so it does not pair. The exception is an
+--- identifier that the language lists as a prefix of that quote in
+--- `string_prefixes` (`f"` and `rb'` in Python, `"*"` for any), which starts
+--- a string and pairs. Answers false or true, never nil: right after a
+--- word, this rule alone decides for a quote.
 ---@type twain.Rule
 local function quote_after_word(ctx)
   if ctx.kind ~= "quote" or ctx.word == "" then
     return
   end
-  return false
+  local prefixes = (ctx.language.string_prefixes or {})[ctx.open]
+  return contains(prefixes, ctx.word) or false
 end
 
---- Rules about what the character means; run first.
+--- Rules about what the character means, shared by every language; run
+--- first, before the rules of the language.
 ---@type twain.NamedRule[]
 M.meaning = {
   { name = "escaped",          rule = escaped },
@@ -157,12 +175,98 @@ local function balance_block(ctx)
   end
 end
 
---- Rules about where the character is typed; run last.
+--- Rules about where the character is typed, shared by every language; run
+--- last, after the rules of the language.
 ---@type twain.NamedRule[]
 M.position = {
   { name = "next_char",     rule = next_char },
   { name = "balance",       rule = balance },
   { name = "balance_block", rule = balance_block },
 }
+
+-- =============================================================================
+-- Rules of a language, from its data
+-- =============================================================================
+
+--- Whether the text matches at least one of the Lua patterns; false for a
+--- nil or empty list.
+---@param text string
+---@param patterns string[]?
+---@return boolean
+local function matches_any(text, patterns)
+  for _, pattern in ipairs(patterns or {}) do
+    if text:match(pattern) then
+      return true
+    end
+  end
+  return false
+end
+
+--- The rule a language describes with data (`twain.PairRule`).
+---
+--- It only looks at its own character (`data.char`) and has no opinion on
+--- the others. For that character it checks, in this order:
+---   1. `always_after`: the text before the cursor matches one: pair (true).
+---   2. `not_after`: it matches one: do not pair (false).
+---   3. `after`: when given, it must match one, or no pair (false).
+--- Otherwise it has no opinion and the shared rules about position decide.
+---
+--- ```lua
+--- -- Java: `<` opens generics only after a type name or `::`
+--- generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } }
+--- ```
+---@param data twain.PairRule
+---@return twain.Rule
+local function from_data(data)
+  return function(ctx)
+    if ctx.open ~= data.char then
+      return
+    end
+    if matches_any(ctx.before, data.always_after) then
+      return true
+    end
+    if matches_any(ctx.before, data.not_after) then
+      return false
+    end
+    if data.after and not matches_any(ctx.before, data.after) then
+      return false
+    end
+  end
+end
+
+--- The rules of a language (`language.rules`, a table keyed by name) as a
+--- list of named rules, in the order the engine asks them.
+---
+--- A table entry is data (`twain.PairRule`) and becomes a rule through
+--- `from_data`; a function entry is a rule as is. A `false` entry is how the
+--- options remove a built-in rule (`rules = { generics = false }`) and is
+--- skipped. Entries with `always_after` come first, so that "always" in one
+--- rule is not cut short by a "never" in another; within each group the
+--- order is by name, which keeps it the same from one run to the next
+--- (`pairs()` has no order).
+---@param language twain.Language
+---@return twain.NamedRule[]
+function M.of_language(language)
+  local names = {}
+  for name, entry in pairs(language.rules or {}) do
+    if entry then
+      table.insert(names, name)
+    end
+  end
+  local function says_always(name)
+    local entry = language.rules[name]
+    return type(entry) == "table" and entry.always_after ~= nil
+  end
+  table.sort(names, function(a, b)
+    if says_always(a) ~= says_always(b) then
+      return says_always(a)
+    end
+    return a < b
+  end)
+  return vim.tbl_map(function(name)
+    local entry = language.rules[name]
+    return { name = name, rule = type(entry) == "function" and entry or from_data(entry) }
+  end, names)
+end
 
 return M

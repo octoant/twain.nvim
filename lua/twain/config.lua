@@ -1,3 +1,19 @@
+--- Options of twain: one schema that holds, for every option, its type,
+--- its default and its description, and the config built from it.
+---
+--- Other modules read the options as fields of this module:
+---
+--- ```lua
+--- local config = require("twain.config")
+--- if config.keys.cr then ... end
+--- ```
+---
+--- The values live in a private table that the module reads through
+--- `__index`. It always holds every option: `setup()` fills in the defaults
+--- for what the user left out, and before `setup()` it holds the defaults.
+--- Assigning a field of the module is an error: options change through
+--- `setup()` only.
+
 local log = require("twain.log")
 
 --- Which keys twain maps besides the opening and closing characters,
@@ -10,6 +26,7 @@ local log = require("twain.log")
 --- The options. Each field is described in `M.schema`.
 ---@class (exact) twain.Config
 ---@field disable string[]
+---@field languages (string|twain.Language|boolean)[]|table<string, twain.Language|boolean>
 ---@field keys twain.Keys
 
 --- The module: its functions, and every option readable as a field.
@@ -22,6 +39,7 @@ local M = {}
 ---@field default any value when the option is not given
 ---@field deep_extend? boolean merge the given table over the default instead of replacing it
 ---@field fields? table<string, type|type[]|fun(value: any): boolean, string> the keys a table option may have; another key is a typo
+---@field normalize? fun(value: any): any turns the value as given into the form the config keeps
 ---@field description string
 
 --- Raises "<name>: expected <what>, got <value>" when `value` does not
@@ -54,6 +72,25 @@ local function as_set(list)
   return set
 end
 
+--- Turns the list form of `languages` into a table keyed by filetype:
+--- `{ "lua", rust = { ... } }` -> `{ lua = true, rust = { ... } }`. When a
+--- name appears both in the list and as a key, the keyed entry wins.
+---@param languages table
+---@return table<string, twain.Language|boolean>
+local function by_filetype(languages)
+  local result = {}
+  for key, language in pairs(languages) do
+    if type(key) == "number" then
+      if result[language] == nil then  -- a named entry wins
+        result[language] = true
+      end
+    else
+      result[key] = language
+    end
+  end
+  return result
+end
+
 ---@type table<string, twain.SchemaElement>
 M.schema = {
   disable = {
@@ -69,6 +106,29 @@ M.schema = {
       and behaviors (`"fly"`, `"space"`, `"fast_wrap"`, `"cmdline"`).
       `:checkhealth twain` lists every name.
     ]],
+  },
+
+  languages = {
+    type = function(value)
+      local ok = type(value) == "table"
+        and vim.iter(pairs(value)):all(function(key, language)
+          if type(key) == "number" then
+            return type(language) == "string"
+          end
+          return type(language) == "table" or type(language) == "boolean"
+        end)
+      return ok, 'filetypes and settings like { "lua", rust = { ... }, python = false }'
+    end,
+    default = {},
+    normalize = by_filetype,
+    description = [[
+      The filetypes twain works in, like nvim-treesitter's list of
+      parsers. Every filetype not listed is off.
+        • `"lua"` or `lua = true`: on, with the built-in language (if any);
+        • `rust = { ... }`: on, with the table deep-merged over the built-in
+          language: tables merge, lists replace, `false` removes an entry;
+        • `rust = false`: off, even when the name is also in the list.
+    ]]
   },
 
   keys = {
@@ -119,7 +179,8 @@ local function validate(name, value, elem)
 end
 
 --- The value of one option in the config: the default when the user left
---- it out, the user's value merged over the default where the schema says so.
+--- it out, the user's value merged over the default where the schema says
+--- so, and normalized.
 ---@param element twain.SchemaElement
 ---@param value any
 ---@return any
@@ -129,7 +190,7 @@ local function resolve(element, value)
   elseif element.deep_extend then
     value = vim.tbl_deep_extend("force", element.default, value)
   end
-  return value
+  return element.normalize and element.normalize(value) or value
 end
 
 --- Builds the options from the user's over the defaults. Everything is

@@ -5,12 +5,15 @@
 --- ```lua
 --- require("twain").setup({
 ---   disable = { "fly" },
+---   languages = { "lua", "rust", python = { triple_quotes = { '"' } } },
 --- })
 --- ```
 ---
 --- Loading is lazy on purpose. `setup()` only validates and stores the
---- options; the keys are mapped on the first `InsertEnter` or `CmdlineEnter`,
---- so a session that never types pays nothing beyond reading this file.
+--- options; the keys are mapped on the first `InsertEnter` or
+--- `CmdlineEnter`, so a session that never types pays nothing beyond
+--- reading this file. Built-in languages load later still, the first time a
+--- buffer of their filetype needs them (see `twain.languages`).
 local M = {}
 
 --- Augroup of the one-shot autocmd that maps the keys. Recreated with
@@ -22,7 +25,7 @@ local AUGROUP = "twain.load"
 ---
 --- Safe to call more than once: each call replaces the options as a whole
 --- (they are not merged with the previous call's) and forgets every cached
---- decision.
+--- decision, so a changed `languages` takes effect in buffers already open.
 ---@param opts? twain.Config|{} see `twain.config` for every option
 function M.setup(opts)
   require("twain.config").setup(opts)
@@ -50,6 +53,9 @@ end
 function M.is_enabled() return require("twain.switch").is_on() end
 
 --- Turns twain on, everywhere or in the current buffer.
+---
+--- This only lifts a switch set by `disable` or `toggle`: a filetype that
+--- `languages` does not list stays off.
 ---@param buffer? boolean true: the current buffer only
 function M.enable(buffer) require("twain.switch").set(true, buffer) end
 

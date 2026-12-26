@@ -6,6 +6,8 @@
 ---   * brackets and quotes, globally, always;
 ---   * <BS>, <CR> and <Space>, globally, when `keys` asks for them and
 ---     nothing else maps them;
+---   * the keys a language adds (`pairs`), per buffer, in each
+---     buffer of that filetype.
 --- Every mapping is an expression mapping: the action returns the keys to
 --- type, and decides on every press whether twain is on there, so turning
 --- twain off never needs to unmap anything.
@@ -13,8 +15,12 @@ local actions = require("twain.insert.actions")
 local closers = require("twain.closers")
 local config = require("twain.config")
 local delimiters = require("twain.delimiters")
+local engine = require("twain.engine")
 
 local M = {}
+
+--- Augroup of the FileType autocmd that maps language keys per buffer.
+local AUGROUP = "typewise.insert"
 
 --- Description of the mapping of an opening character.
 ---@param open string
@@ -56,8 +62,56 @@ local function map_brackets(brackets, buffer)
   end
 end
 
---- Maps the keys. `config.keys` says which optional keys to map. Also sets
---- up the tracking of inserted closers.
+--- Maps, in one buffer, the keys a language gives a meaning: both halves of
+--- its pairs. They go to `actions.language_key`, which looks at the language
+--- at the cursor when the key is typed:. Brackets and quotes are skipped,
+--- since they are mapped globally.
+---@param bufnr integer
+---@param filetype string
+local function map_language_keys(bufnr, filetype)
+  if not vim.api.nvim_buf_is_valid(bufnr) then
+    return
+  end
+  local language = engine.language(filetype)
+  local chars = {}
+  for open, close in pairs(language.pairs or {}) do
+    vim.list_extend(chars, { open, close })
+  end
+  for _, char in ipairs(chars) do
+    -- Brackets and quotes are mapped everywhere already
+    local shared = delimiters.BRACKETS[char] or delimiters.QUOTES[char]
+    if not shared then
+      map(char, function() return actions.language_key(char) end, "Language key " .. char, bufnr)
+    end
+  end
+end
+
+--- Maps the keys of the buffer's language. A filetype that is off resolves to
+--- an empty language and maps nothing.
+---@param bufnr integer
+local function map_language(bufnr)
+  map_language_keys(bufnr, vim.bo[bufnr].filetype)
+end
+
+--- Calls `callback` for every buffer loaded now (twain loads late, after
+--- the first buffers got their filetype) and for every buffer whose
+--- filetype is set from now on.
+---@param callback fun(bufnr: integer)
+local function on_filetype(callback)
+  vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup(AUGROUP, { clear = true }),
+    callback = function(ev) callback(ev.buf) end,
+  })
+  for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(bufnr) then
+      callback(bufnr)
+    end
+  end
+end
+
+--- Maps the keys: the shared ones now, the ones of languages per buffer as
+--- filetypes are set. `config.keys()` says which optional keys to map. Also
+--- sets up the tracking of inserted closers.
 function M.setup()
   map_brackets(delimiters.BRACKETS)
   for quote in pairs(delimiters.QUOTES) do
@@ -73,6 +127,7 @@ function M.setup()
     map_if_free("<Space>", actions.space, "Pad auto-pair")
   end
   closers.setup()
+  on_filetype(map_language)
 end
 
 return M

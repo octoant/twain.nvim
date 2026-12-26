@@ -4,7 +4,7 @@
 --
 -- The types that belong to one module are declared there (`twain.Config` in
 -- config, `twain.Context` in context); the ones below are shared by several
--- modules and by users who write rules of their own.
+-- modules and by users who write rules, handlers and languages of their own.
 
 --- Decides whether an opening character gets its closing partner. Answers
 --- `true` (pair), `false` (type only the character) or `nil` (no opinion:
@@ -16,3 +16,29 @@
 ---@class twain.NamedRule
 ---@field name string turned off with `disable = { name }`
 ---@field rule twain.Rule
+
+--- What a language adds to the shared behavior. A built-in language is a
+--- table returned by `typewise.languages.<name>`; the user's
+--- `languages.<filetype>` table is deep-merged over it (tables merge, lists
+--- replace, `false` removes an entry), or is a whole language of its own.
+---
+--- Most fields are data: typewise has the mechanisms (closing tags, ending
+--- blocks, splitting strings) and a language only says which values they
+--- use. `open`, `enter` and `backspace` take code, for what no field covers.
+---@class twain.Language
+---@field filetypes? string[] other filetypes that share the language: listing the language in `languages` turns them on too, unless they are listed themselves (`jinja` covers `twig`)
+---@field pairs? table<string, string> extra pairs, opening -> closing (`["<"] = ">"`), only in this language.
+---@field string_prefixes? table<string, string[]|"*"> quote -> identifiers that may stand right before it and still start a string (`f"`, `rb'`), or `"*"` for any identifier. Without it, a quote right after a word is taken for an apostrophe and does not pair.
+---@field rules? table<string, twain.PairRule|twain.Rule|false> when the language's characters pair, by name. A `twain.PairRule` (data) or a `twain.Rule` (a function). `false` removes a built-in rule. They run between the shared rules about what the character means and the shared rules about where it is typed.
+
+--- When a character pairs, as data. Each pattern is a Lua pattern matched
+--- against the text of the line before the cursor, so anchor it at the end
+--- with `$` (`"%f[%w_]%u[%w_]*$"`: right after a capitalized name). The
+--- fields are checked in this order: `always_after` (pairs), `not_after`
+--- (does not pair), `after` (pairs only after one of them). A rule with
+--- only `always_after` has no opinion elsewhere.
+---@class twain.PairRule
+---@field char string the opening character the rule is about (`"<"`); other characters skip it
+---@field after? string[] pair only after one of these; elsewhere the character is typed alone. `{}` means never.
+---@field not_after? string[] never pair after one of these
+---@field always_after? string[] always pair after one of these; wins over the other fields and runs before the language's other rules

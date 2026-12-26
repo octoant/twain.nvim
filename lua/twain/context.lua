@@ -1,7 +1,7 @@
 --- The context of a key press: everything rules and handlers look at to
---- decide. The character typed and its partner, the text on each side of the
---- cursor, the identifier right before it and, on demand, the syntax there
---- and the lines around.
+--- decide. The character typed and its partner, the text on each side of
+--- the cursor, the identifier right before it, the language at the cursor
+--- and, on demand, syntax there and the lines around.
 ---
 --- A context is built for every key press, so it must be cheap. The plain
 --- fields come from the cursor line alone. The expensive ones (asking
@@ -27,6 +27,7 @@ local M = {}
 ---@field next string the byte after the cursor, "" at the end of the line
 ---@field word string the identifier (`[%w_]+`) that ends right at the cursor, "" if none
 ---@field filetype string the filetype at the cursor: the buffer's
+---@field language twain.Language the resolved language of that filetype (`twain.languages.get`)
 ---@field syntax "string"|"comment"|false lazy: whether the cursor is in a string or a comment according to treesitter; false in code and without a parser
 ---@field has_parser boolean lazy: whether the buffer has a treesitter parser
 ---@field lines_above string lazy: up to 100 lines above the cursor line, joined with "\n"
@@ -151,10 +152,11 @@ local LAZY = {
 --- unknown field.
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@param filetype string at the cursor
+---@param language twain.Language of that filetype
 ---@param line string
 ---@param col integer 0-based byte column of the cursor
 ---@return twain.Context
-local function new(pair, filetype, line, col)
+local function new(pair, filetype, language, line, col)
   local open, close = pair:sub(1, 1), pair:sub(2, 2)
   local before, after = line:sub(1, col), line:sub(col + 1)
   local ctx = {
@@ -167,6 +169,7 @@ local function new(pair, filetype, line, col)
     next     = after:sub(1, 1),
     word     = before:match("[%w_]+$") or "",
     filetype = filetype,
+    language = language,
   }
   return setmetatable(ctx, {
     __index = function(t, key)
@@ -176,13 +179,16 @@ local function new(pair, filetype, line, col)
   })
 end
 
---- Context at the cursor in the current window and buffer.
+--- Context at the cursor in the current window and buffer. The filetype and
+--- language are passed in, because the language at the cursor may be an other
+--- one later (`engine.at_cursor` decides).
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@param filetype string at the cursor
+---@param language twain.Language of that filetype
 ---@return twain.Context
-function M.new(pair, filetype)
+function M.new(pair, filetype, language)
   local col = vim.api.nvim_win_get_cursor(0)[2]
-  return new(pair, filetype, vim.api.nvim_get_current_line(), col)
+  return new(pair, filetype, language, vim.api.nvim_get_current_line(), col)
 end
 
 return M

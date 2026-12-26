@@ -7,12 +7,14 @@
 ---   2. `decide(ctx)`: for an opening character, whether its closing
 ---      partner goes in.
 ---
---- The lists of rules are composed per filetype from the shared ones.
---- Composing them is done once per filetype and cached; `reset()` forgets
---- them when the options change.
-local config  = require("twain.config")
+--- The lists of rules are composed per filetype from the shared ones and what
+--- the language at the cursor adds (`twain.languages`). Composing them is
+--- done once per filetype and cached; `reset()` forgets them when the options
+--- change.
+local config = require("twain.config")
 local context = require("twain.context")
-local switch  = require("twain.switch")
+local languages = require("twain.languages")
+local switch = require("twain.switch")
 
 local M = {}
 
@@ -20,9 +22,18 @@ local M = {}
 ---@type table<string, table>
 local cache = {}
 
---- Forgets the composed rules, after something they depend on changed:
---- `setup()`. The next key press composes them again.
-function M.reset() cache = {} end
+--- Forgets the composed rules, and the resolved languages, after something
+--- they depend on changed: `setup()`. The next key press composes them again.
+function M.reset()
+  cache = {}
+  languages.reset()
+end
+
+--- What the filetype's language adds, resolved: built-in language and
+--- options merged. An empty table where the filetype is off.
+---@param filetype string
+---@return twain.Language
+function M.language(filetype) return languages.get(filetype) end
 
 --- The cached value under `key`, built by `build` the first time.
 ---@param key string
@@ -36,15 +47,15 @@ local function cached(key, build)
 end
 
 --- Rules for a filetype, in the order they are asked: the shared rules about
---- meaning, then the shared rules about position. `twain.rules` is required
---- here rather than at the top, so it loads with the first pair, not with the
---- plugin.
+--- meaning, the language's own (`language.rules`), the shared rules about
+--- position. `twain.rules` is required here rather than at the top, so it
+--- loads with the first pair, not with the plugin.
 ---@param filetype string
 ---@return twain.NamedRule[]
 local function rules_for(filetype)
   return cached("rules:" .. filetype, function()
     local rules = require("twain.rules")
-    local list = vim.list_extend({}, rules.meaning)
+    local list = vim.list_extend(vim.list_extend({}, rules.meaning), rules.of_language(M.language(filetype)))
     return vim.list_extend(list, rules.position)
   end)
 end
@@ -68,11 +79,12 @@ local function first_answer(entries, field, ctx)
   end
 end
 
---- The context at the cursor.
+--- The context at the cursor, with the buffer's filetype and language.
 ---
 --- Nil where twain is off, and the key then types itself:
 ---   * turned off by the switch, see `twain.switch`;
----   * a prompt buffer (pickers, input boxes), where pairs get in the way.
+---   * a prompt buffer (pickers, input boxes), where pairs get in the way;
+---   * a filetype that `languages` does not turn on.
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@return twain.Context?
 function M.at_cursor(pair)
@@ -80,7 +92,10 @@ function M.at_cursor(pair)
     return nil
   end
   local filetype = vim.bo.filetype
-  return context.new(pair, filetype)
+  if not languages.is_on(filetype) then
+    return nil
+  end
+  return context.new(pair, filetype, languages.get(filetype))
 end
 
 --- What the rules decide for a context: whether its pair goes in.

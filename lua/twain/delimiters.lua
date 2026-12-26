@@ -1,5 +1,7 @@
 --- The pairs every language has: three brackets and three quotes. They are
---- always mapped and always pair (subject to the rules).
+--- always mapped and always pair (subject to the rules). Languages add their
+--- own on top (`language.pairs`: `<>` in Java, `||` in Rust, `$$` in TeX),
+--- which are mapped only in buffers of that language.
 local M = {}
 
 ---@type table<string, string> opening bracket -> closing bracket
@@ -16,7 +18,7 @@ function M.is_bracket_pair(pair)
 end
 
 --- Whether `pair` is one of the shared pairs: a bracket pair or a quote
---- doubled (`""`, `''`, ` `` `).
+--- doubled (`""`, `''`, ` `` `). A language's own pairs do not count.
 ---@param pair string
 ---@return boolean
 function M.is_pair(pair)
