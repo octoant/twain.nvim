@@ -12,10 +12,14 @@
 ---           ]],
 ---       `parser`: skipped when that treesitter parser is not installed.
 ---   filetype(ft)          default filetype of the cases that follow ("lua")
----   setup(opts?)          twain.setup();
+---   setup(opts?)          twain.setup(); `languages` defaults to every built-in one
 ---   check(name, ok, got?) a test of its own: passes when `ok` is true
 ---   skip(name, reason)    counts a test as skipped
 ---   has_parser(lang)      whether a treesitter parser is installed
+
+-- The globals below are the API of the specs
+---@diagnostic disable: lowercase-global
+
 local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 vim.cmd("runtime plugin/twain.lua")
@@ -41,6 +45,15 @@ end
 
 function setup(opts)
   opts = opts or {}
+  if opts.languages == nil then
+    opts.languages = require("twain.languages").builtin()
+    -- listing them loaded every language: unload, so loading stays observable
+    for name in pairs(package.loaded) do
+      if name:match("^twain%.languages%.") then
+        package.loaded[name] = nil
+      end
+    end
+  end
   require("twain").setup(opts)
   require("twain.engine").reset()
 end
