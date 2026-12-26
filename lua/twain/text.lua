@@ -90,13 +90,29 @@ end
 --- The text with the body of every complete string literal replaced by
 --- spaces, so that brackets inside strings (`f(")")`) are not counted. The
 --- quotes stay and the length does not change, so columns still line up.
---- Handles `"`, `'` and backticks, and escaped quotes inside a body. A quote
---- left open is kept as is, with everything after it.
+--- Handles `"`, `'` and backticks, empty strings, and escaped quotes inside a
+--- body. A quote left open is kept as is, and the search goes on after it.
 ---@param text string
 ---@return string
 function M.without_strings(text)
-  local result = text:gsub([[(["'`])(.-[^\\])%1]], function(quote, body) return quote .. (" "):rep(#body) .. quote end)
-  return result
+  local parts, from = {}, 1
+  local start = text:find("[\"'`]")
+  while start do
+    local quote = text:sub(start, start)
+    -- The closing quote: the next one of the same kind that is not escaped
+    local stop = start + 1
+    while stop <= #text and text:sub(stop, stop) ~= quote do
+      stop = stop + (text:sub(stop, stop) == "\\" and 2 or 1)
+    end
+    if stop <= #text then
+      parts[#parts + 1] = text:sub(from, start) .. (" "):rep(stop - start - 1) .. quote
+      from = stop + 1
+      start = text:find("[\"'`]", from)
+    else
+      start = text:find("[\"'`]", start + 1)
+    end
+  end
+  return table.concat(parts) .. text:sub(from)
 end
 
 return M
