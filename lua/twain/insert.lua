@@ -20,7 +20,7 @@ local engine = require("twain.engine")
 local M = {}
 
 --- Augroup of the FileType autocmd that maps language keys per buffer.
-local AUGROUP = "typewise.insert"
+local AUGROUP = "twain.insert"
 
 --- Description of the mapping of an opening character.
 ---@param open string
@@ -64,7 +64,7 @@ end
 
 --- Maps, in one buffer, the keys a language gives a meaning: both halves of
 --- its pairs. They go to `actions.language_key`, which looks at the language
---- at the cursor when the key is typed:. Brackets and quotes are skipped,
+--- at the cursor when the key is typed. Brackets and quotes are skipped,
 --- since they are mapped globally.
 ---@param bufnr integer
 ---@param filetype string
@@ -75,7 +75,7 @@ local function map_language_keys(bufnr, filetype)
   local language = engine.language(filetype)
   local chars = {}
   for open, close in pairs(language.pairs or {}) do
-    vim.list_extend(chars, { open, close })
+      vim.list_extend(chars, { open, close })
   end
   for _, char in ipairs(chars) do
     -- Brackets and quotes are mapped everywhere already
@@ -110,7 +110,7 @@ local function on_filetype(callback)
 end
 
 --- Maps the keys: the shared ones now, the ones of languages per buffer as
---- filetypes are set. `config.keys()` says which optional keys to map. Also
+--- filetypes are set. `config.keys` says which optional keys to map. Also
 --- sets up the tracking of inserted closers.
 function M.setup()
   map_brackets(delimiters.BRACKETS)

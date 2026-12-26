@@ -180,7 +180,7 @@ local function new(pair, filetype, language, line, col)
 end
 
 --- Context at the cursor in the current window and buffer. The filetype and
---- language are passed in, because the language at the cursor may be an other
+--- language are passed in, because the language at the cursor may be another
 --- one later (`engine.at_cursor` decides).
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@param filetype string at the cursor

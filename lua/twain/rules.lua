@@ -190,12 +190,12 @@ M.position = {
 
 --- Whether the text matches at least one of the Lua patterns; false for a
 --- nil or empty list.
----@param text string
+---@param str string
 ---@param patterns string[]?
 ---@return boolean
-local function matches_any(text, patterns)
+local function matches_any(str, patterns)
   for _, pattern in ipairs(patterns or {}) do
-    if text:match(pattern) then
+    if str:match(pattern) then
       return true
     end
   end
@@ -265,7 +265,10 @@ function M.of_language(language)
   end)
   return vim.tbl_map(function(name)
     local entry = language.rules[name]
-    return { name = name, rule = type(entry) == "function" and entry or from_data(entry) }
+    if type(entry) == "table" then
+      entry = from_data(entry)
+    end
+    return { name = name, rule = entry }
   end, names)
 end
 

@@ -147,7 +147,7 @@ end
 ---@return string[]
 function M.builtin()
   local found = {}
-  for _, path in ipairs(vim.api.nvim_get_runtime_file(MODULES.format("*"), true)) do
+  for _, path in ipairs(vim.api.nvim_get_runtime_file(MODULES:format("*"), true)) do
     local name = vim.fn.fnamemodify(path, ":t:r")
     found[name] = true
     for _, filetype in ipairs(module(name).filetypes or {}) do
