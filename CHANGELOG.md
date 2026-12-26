@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/octoant/twain.nvim/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+
+### Features
+
+* add setup options, user commands, and centralized logging ([#6](https://github.com/octoant/twain.nvim/issues/6)) ([ade878d](https://github.com/octoant/twain.nvim/commit/ade878d7eeb1d8353ab54bea017476a604412402aa0cb3ff560ebcf9dc1f2adc))
+
 ## 0.1.0 (2026-12-25)
 
 
