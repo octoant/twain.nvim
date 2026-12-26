@@ -1,6 +1,13 @@
 local M = {}
 
-function M.setup()
+--- Stores the options and arranges for the keys to be mapped of first use.
+---
+--- Safe to call more than once: each call replaces the options as a whole
+--- (they are not merged with the previous call's) and forgets every cached
+--- decision.
+---@param opts? twain.Config|{} see `twain.config` for every option
+function M.setup(opts)
+  require("twain.config").setup(opts)
 end
 
 --- Sets the on/off switch and tells the user what changed.
