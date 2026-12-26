@@ -7,7 +7,7 @@ local ACTIONS = { "toggle", "enable", "disable" }
 vim.api.nvim_create_user_command("Twain", function(args)
   local action = args.fargs[1] or "toggle"
   if not vim.tbl_contains(ACTIONS, action) then
-    vim.notify("Twain: expected toggle, enable or disable", vim.log.levels.ERROR)
+    require("twain.log").error("Twain: expected toggle, enable or disable")
     return
   end
   require("twain")[action](args.bang)

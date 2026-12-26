@@ -1,3 +1,5 @@
+local log = require("twain.log")
+
 --- The options. Each field is described in `M.schema`.
 ---@class (exact) twain.Config
 ---@field disable string[]
@@ -70,11 +72,6 @@ local options = {}  ---@diagnostic disable-line: missing-fields
 ---@type table<string, true>
 local off = {}
 
----@param msg string
-local function warn(msg, ...)
-  vim.notify(msg:format(...), vim.log.levels.WARN, { title = "twain.nvim" })
-end
-
 --- The value of one option in the config: the default when the user left
 --- it out, the user's value merged over the default where the schema says so.
 ---@param element twain.SchemaElement
@@ -99,7 +96,7 @@ function M.setup(opts)
     if M.schema[name] then
       check(name, value, M.schema[name].type)
     else
-      warn("twain: ignoring unknown option '%s'", name)
+      log.warn("twain: ignoring unknown option '%s'", name)
     end
   end
 
