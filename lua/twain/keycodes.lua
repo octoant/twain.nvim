@@ -29,9 +29,10 @@ function M.right(n) return RIGHT:rep(n or 1) end
 function M.lua(code) return vim.keycode("<Cmd>lua " .. code .. "<CR>") end
 
 --- Keys as typed, for handlers that return them.
-M.CR  = vim.keycode("<CR>")
-M.BS  = vim.keycode("<BS>")
-M.DEL = vim.keycode("<Del>")
+M.CR    = vim.keycode("<CR>")
+M.BS    = vim.keycode("<BS>")
+M.DEL   = vim.keycode("<Del>")
+M.SPACE = " "
 
 --- Expands an Insert-mode abbreviation, as a typed <Space> would.
 M.ABBREVIATION = vim.keycode("<C-]>")
