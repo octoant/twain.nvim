@@ -26,7 +26,7 @@ local log = require("twain.log")
 --- The options. Each field is described in `M.schema`.
 ---@class (exact) twain.Config
 ---@field disable string[]
----@field languages (string|twain.Language|boolean)[]|table<string, twain.Language|boolean>
+---@field languages table<string, twain.Language|boolean> keyed by filetype; `setup()` also takes a list
 ---@field keys twain.Keys
 
 --- The module: its functions, and every option readable as a field.
