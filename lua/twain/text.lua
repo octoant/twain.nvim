@@ -1,3 +1,11 @@
+--- Reading code as plain text: counting brackets and quotes, with strings
+--- and line comments taken out.
+---
+--- The rules use these where treesitter does not help: the bracket being
+--- balanced is often the one that breaks the tree, and many buffers have no
+--- parser at all. The functions are pure (text in, number or text out),
+--- except `code_only`, which reads the buffer's 'commentstring'. They work
+--- on bytes, which is fine for the ASCII brackets and quotes they count.
 local M = {}
 
 --- How many times `char` appears in `text` without a backslash before it.

@@ -1,3 +1,21 @@
+--- Rules deciding whether typing an opening character also inserts its
+--- closing one.
+---
+--- Each rule is a function of the context (`twain.Context`) that answers
+--- `true` (pair), `false` (type only the character) or `nil` (no opinion).
+--- The engine asks them in order: the first answer wins, and when no rule
+--- answers the pair goes in. A rule therefore only speaks up when it knows;
+--- most of the time it returns nil.
+---
+--- Order matters. Rules about *what the character means* run first: an
+--- escaped `\(`, a quote inside a string, an apostrophe in `don't`. Rules
+--- about *where it is typed* run last: what follows the cursor, whether a
+--- closing character is already waiting. Meaning comes first because it can
+--- rule out a pair whatever the position, while position only matters for a
+--- character that really opens something.
+---
+--- `M.meaning` and `M.position` hold the rules, which the engine runs in
+--- that order. Every rule has a name that `disable` turns off.
 local text = require("twain.text")
 
 local M = {}
