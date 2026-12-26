@@ -8,6 +8,7 @@ local M = {}
 ---@param opts? twain.Config|{} see `twain.config` for every option
 function M.setup(opts)
   require("twain.config").setup(opts)
+  require("twain.engine").reset()
 end
 
 --- Sets the on/off switch and tells the user what changed.
