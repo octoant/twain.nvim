@@ -75,7 +75,9 @@ local function map_language_keys(bufnr, filetype)
   local language = engine.language(filetype)
   local chars = {}
   for open, close in pairs(language.pairs or {}) do
+    if close then
       vim.list_extend(chars, { open, close })
+    end
   end
   for _, char in ipairs(chars) do
     -- Brackets and quotes are mapped everywhere already
