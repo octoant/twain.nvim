@@ -1,6 +1,6 @@
 local M = {}
 
---- Stores the options and arranges for the keys to be mapped of first use.
+--- Stores the options and arranges for the keys to be mapped on first use.
 ---
 --- Safe to call more than once: each call replaces the options as a whole
 --- (they are not merged with the previous call's) and forgets every cached
@@ -11,44 +11,28 @@ function M.setup(opts)
   require("twain.engine").reset()
 end
 
---- Sets the on/off switch and tells the user what changed.
+--- Whether twain works in the current buffer: the buffer's switch when
+--- it is set, else the global one. Fits a statusline:
 ---
---- The switch is a variable, not a mapping change: the keys stay mapped and
---- each key press reads `vim.b.twain` and `vim.g.twain` (see `engine.at_cursor`).
---- A buffer's own value wins over the global one, so a buffer can be on while
---- twain is off everywhere else, and the reverse.
----@param on boolean
----@param buffer? boolean true: the current buffer only (`vim.b.twain`); otherwise everywhere (`vim.g.twain`)
-local function set(on, buffer)
-  if buffer then
-    vim.b.twain = on
-  else
-    vim.g.twain = on
-  end
-  local scope = buffer and "twain (buffer)" or "twain"
-  vim.notify(("%s: %s"):format(scope, on and "on" or "off"), vim.log.levels.INFO)
-end
+--- ```lua
+--- require("twain").is_enabled() and "()" or ""
+--- ```
+---@return boolean
+function M.is_enabled() return require("twain.switch").is_on() end
 
 --- Turns twain on, everywhere or in the current buffer.
 ---@param buffer? boolean true: the current buffer only
-function M.enable(buffer) set(true, buffer) end
+function M.enable(buffer) require("twain.switch").set(true, buffer) end
 
 --- Turns twain off, everywhere or in the current buffer. Every key then types
 --- itself, as if twain were not installed.
 ---@param buffer? boolean true: the current buffer only
-function M.disable(buffer) set(false, buffer) end
+function M.disable(buffer) require("twain.switch").set(false, buffer) end
 
---- Toggles twain, everywhere or in the current buffer.
----
---- Only an explicit `false` counts as off: an unset variable is on, so the
---- first toggle always turns twain off.
+--- Toggles twain, everywhere or in the current buffer. In the buffer it
+--- flips what is in effect there: with twain off everywhere, the first
+--- `toggle(true)` turns the buffer on.
 ---@param buffer? boolean true: the current buffer only
-function M.toggle(buffer)
-  local current = vim.g.twain
-  if buffer then
-    current = vim.b.twain
-  end
-  set(current == false, buffer)
-end
+function M.toggle(buffer) require("twain.switch").toggle(buffer) end
 
 return M

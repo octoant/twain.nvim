@@ -12,6 +12,7 @@
 --- them when the options change.
 local config  = require("twain.config")
 local context = require("twain.context")
+local switch  = require("twain.switch")
 
 local M = {}
 
@@ -70,13 +71,12 @@ end
 --- The context at the cursor.
 ---
 --- Nil where twain is off, and the key then types itself:
----   * turned off everywhere (`vim.g.twain = false`) or in the buffer
----     (`vim.b.twain = false`), see `twain.disable()`;
+---   * turned off by the switch, see `twain.switch`;
 ---   * a prompt buffer (pickers, input boxes), where pairs get in the way.
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@return twain.Context?
 function M.at_cursor(pair)
-  if vim.g.twain == false or vim.b.twain == false or vim.bo.buftype == "prompt" then
+  if not switch.is_on() or vim.bo.buftype == "prompt" then
     return nil
   end
   local filetype = vim.bo.filetype
