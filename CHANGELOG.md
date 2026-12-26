@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/octoant/twain.nvim/compare/v0.6.0...v0.7.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* twain is now off in every filetype that `languages` does not list. Add `languages = { "lua", ... }` to `setup()` to keep it on.
+
+### Features
+
+* add per-language pairs and rules ([e6a27ef](https://github.com/octoant/twain.nvim/commit/e6a27efa721f339b76d0cf824a24e4bb4717894065e249ad9a6b38e7d03c1f4a))
+
 ## [0.6.0](https://github.com/octoant/twain.nvim/compare/v0.5.0...v0.6.0) (2026-12-26)
 
 
