@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/octoant/twain.nvim/compare/v0.2.0...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* add decision engine for pairing brackets and quotes ([92dc94e](https://github.com/octoant/twain.nvim/commit/92dc94ee6efc14972ed0de8e32fe0f21ed3e328ab0b9f6e415630449ee4a050e))
+
 ## [0.2.0](https://github.com/octoant/twain.nvim/compare/v0.1.0...v0.2.0) (2026-12-26)
 
 
