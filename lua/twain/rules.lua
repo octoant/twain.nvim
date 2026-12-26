@@ -24,7 +24,7 @@ local M = {}
 -- Rules about what the typed character means
 -- =============================================================================
 
---- An opening character right after an odd number of backslashed is
+--- An opening character right after an odd number of backslashes is
 --- escaped: `\(` in a pattern and `\"` in a string are literal characters,
 --- not pairs. An even number (`\\(`) escapes the backslash itself, so the
 --- character opens a pair as usual (no opinion).
@@ -86,7 +86,7 @@ local PAIRABLE_NEXT = "^[%s%)%]%}>,;:]$"
 
 --- Pair only where the closing character fits: at the end of the line,
 --- before whitespace, a closing bracket or punctuation (`PAIRABLE_NEXT`), or
---- a bracket typed inside a string right before its closing  quote
+--- a bracket typed inside a string right before its closing quote
 --- (`"f(‸"`). Before `foo`, `"bar"` or `[1]` the user is wrapping existing
 --- code, so the character is typed alone. Never answers true: where the
 --- closer fits, the next rules still have their say.
@@ -123,7 +123,7 @@ local function balance(ctx)
   if waiting == 0 then
     return
   end
-  if waiting > text.unmatched_opens(string(ctx.before), ctx.open, ctx.close) then
+  if waiting > text.unmatched_opens(strip(ctx.before), ctx.open, ctx.close) then
     return false
   end
 end

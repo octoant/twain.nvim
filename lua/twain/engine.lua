@@ -58,7 +58,7 @@ end
 ---@return any
 local function first_answer(entries, field, ctx)
   for _, entry in ipairs(entries) do
-    if not config.is_on(entry.name) then
+    if config.is_on(entry.name) then
       local answer = entry[field](ctx)
       if answer ~= nil then
         return answer
