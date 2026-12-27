@@ -1,5 +1,6 @@
 --- The handlers of an opening character every language has. Each types a
 --- whole construct at once, with the cursor inside it:
+---   * `close_tag` (`tags`): `<div>` gets `</div>`;
 ---   * `blocks` (`blocks`): `{%` gives `{% ‸ %}`;
 ---   * `fence` (`fences`): ``` at the start of a line opens a fenced block;
 ---   * `triple_quotes` (`triple_quotes`): `""` + `"` gives `"""‸"""`.
@@ -10,8 +11,8 @@
 --- these. When none takes the key, the rules decide whether the character
 --- pairs.
 ---
---- Some of these are about characters that pair nothing (`%`): those are
---- mapped as the language's triggers (`M.triggers`).
+--- Some of these are about characters that pair nothing (`%`, `>`): those
+--- are mapped as the language's triggers (`M.triggers`).
 local delimiters = require("twain.delimiters")
 local keycodes = require("twain.keycodes")
 
@@ -44,10 +45,10 @@ local function open_block(ctx, block)
   return ctx.open .. padding .. close .. keycodes.left(#close)
 end
 
---- The characters that end a block opener: typing them runs the open
---- handlers, though they pair nothing (`%` in `{%`). `twain.languages`
---- adds them to the language's `triggers` when it resolves the language, and
---- `twain.insert` maps them in its buffers.
+--- The characters that end a block opener or a tag: typing them runs the
+--- open handlers, though they pair nothing (`%` in `{%`, `>` of a tag).
+--- `twain.languages` adds them to the language's `triggers` when it
+--- resolves the language, and `twain.insert` maps them in its buffers.
 ---@param language twain.Language
 ---@return string[]
 function M.triggers(language)
@@ -55,12 +56,16 @@ function M.triggers(language)
   for _, block in ipairs(language.blocks or {}) do
     chars[vim.trim(block.open):sub(-1)] = true
   end
+  if language.tags then
+    chars[">"] = true
+  end
   return vim.tbl_keys(chars)
 end
 
 --- The shared handlers of the open phase, in the order they are asked.
 ---@type twain.Handler[]
 M.builtin = {
+  require("twain.handlers.tags").close_tag,
   {
     name = "blocks",
     handle = function(ctx)

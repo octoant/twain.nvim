@@ -1,6 +1,7 @@
 --- The <CR> handlers every language has. Each is shared code that acts only
 --- where the language has the data it needs, and reads its values from
 --- there:
+---   * `split_tag` (`tags`): <CR> between two tags splits them;
 ---   * `split_string` (`string_concat`): <CR> in a one-line string splits
 ---     it in two, joined by the language's operator;
 ---   * `close_block` (`block_end`): <CR> after a line that opens a block
@@ -11,8 +12,9 @@
 --- these. When none takes the key, the shared behavior runs: between a
 --- bracket pair the closer goes on its own line, elsewhere a plain <CR>.
 ---
---- The keys returned go through an expression mapping, so new lines come from
---- typed <CR>s and get Vim's indent; nothing here sets indent itself.
+--- The keys returned go through an expression mapping, so new lines come
+--- from typed <CR>s and get Vim's indent; nothing here sets indent itself,
+--- except the tag split (see `twain.handlers.tags`).
 local keycodes = require("twain.keycodes")
 
 local M = {}
@@ -167,6 +169,7 @@ local close_doc_comment = {
 --- The shared <CR> handlers, in the order they are asked.
 ---@type twain.Handler[]
 M.builtin = {
+  require("twain.handlers.tags").split_tag,
   split_string,
   close_block,
   close_doc_comment,

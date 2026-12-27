@@ -108,6 +108,12 @@ case("tag values merged over the built-in", {
   after = "<my-el>‸",
   filetype = "html",
 })
+case("a list replaces the built-in one", {
+  before = "‸",
+  keys = "<img>",
+  after = "<img>‸</img>",
+  filetype = "html",
+})
 setup({ languages = { lua = { block_end = { after = { "%f[%w_]then$" } } } } })
 case(
   "block_end values merged over the built-in", {

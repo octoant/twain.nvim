@@ -55,6 +55,7 @@
 ---@field open? twain.Handler[] code run when an opening character or trigger is typed, before the shared handlers
 ---@field enter? twain.Handler[] code run on <CR>, before the shared handlers and before splitting a bracket pair
 ---@field backspace? twain.Handler[] code run on <BS>, before the shared handlers and before deleting a pair
+---@field tags? twain.Tags markup tags: `>` that ends an opening tag adds the closing tag, <CR> between the two splits them
 
 --- When a character pairs, as data. Each pattern is a Lua pattern matched
 --- against the text of the line before the cursor, so anchor it at the end
@@ -73,3 +74,10 @@
 ---@class twain.Block
 ---@field open string the opener, padding included: `"{% "`
 ---@field close string the closer, padding included: `" %}"`
+
+--- How a language's markup tags close (`twain.Language.tags`).
+---@class twain.Tags
+---@field void? string[] elements that never have a closing tag (`br`, `img`, `input`), lowercase; `>` after their opening tag adds nothing
+---@field fragments? boolean `<>` gets `</>` (JSX fragments)
+---@field after_word? boolean false: `<` right after a word or `)` starts a type argument, not a tag (`useState<T>` in TSX). Default true.
+---@field comment? string[] comment delimiters (`{ "<!--", "-->" }`): inside a comment nothing closes. Used for files without a treesitter parser; with one, the syntax tree tells.

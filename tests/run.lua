@@ -20,7 +20,7 @@ for _, spec in ipairs(specs) do
     totals.passed, totals.failed, totals.skipped =
       totals.passed + passed, totals.failed + failed, totals.skipped + skipped
     io.stdout:write(
-      ("%-4s %-38s %3d passed%s%s\n"):format(
+      ("%-4s %-40s %3d passed%s%s\n"):format(
         failed > 0 and "FAIL" or "ok",
         name,
         passed,
