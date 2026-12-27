@@ -6,6 +6,7 @@
 ---   * brackets and quotes, globally, always;
 ---   * <BS>, <CR> and <Space>, globally, when `keys` asks for them and
 ---     nothing else maps them;
+---   * the wrap key, globally, when `keys.wrap` is set;
 ---   * the keys a language adds (`pairs`, `triggers`), per buffer, in each
 ---     buffer of that filetype.
 --- Every mapping is an expression mapping: the action returns the keys to
@@ -131,6 +132,9 @@ function M.setup()
   end
   if config.keys.space then
     map_if_free("<Space>", actions.space, "Pad auto-pair")
+  end
+  if config.keys.wrap then
+    vim.keymap.set("i", config.keys.wrap, actions.wrap, { desc = "Wrap the next expression" })
   end
   closers.setup()
   on_filetype(map_language)

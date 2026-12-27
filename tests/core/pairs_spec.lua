@@ -202,6 +202,33 @@ case("block: { waits for } below", {
   ]],
 })
 
+-- fast wrap
+case("wrap a call chain", {
+  before = "‸foo.bar(x), y",
+  keys = "(<M-e>",
+  after = "(‸foo.bar(x)), y",
+})
+case("wrap a string", {
+  before = '‸"abc" + 1',
+  keys = "(<M-e>",
+  after = '(‸"abc") + 1',
+})
+case("wrap moves a padded closer", {
+  before = "‸ foo, y",
+  keys = "(<M-e>",
+  after = "(‸ foo), y",
+})
+case("wrap, then step over", {
+  before = "‸foo, y",
+  keys = "(<M-e>x<Right><Right><Right>)z",
+  after = "(xfoo)z‸, y",
+})
+case("wrap with nothing to wrap", {
+  before = "‸",
+  keys = "a<M-e>",
+  after = "a‸",
+})
+
 -- without a parser the text decides
 case("no parser: an odd quote closes", {
   before = 'x = "ab‸',

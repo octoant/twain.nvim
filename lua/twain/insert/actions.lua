@@ -16,6 +16,7 @@
 ---   * <Space> between brackets pads both sides: `( ‸ )`;
 ---   * <BS> between a pair, or between the padding, deletes both halves;
 ---   * <CR> between brackets puts the closing one on its own line;
+---   * the wrap key moves the closing bracket past the next expression;
 ---   * per language: `<>` generics, `||` closure parameters, `{% %}` tags.
 --- Which keys are mapped, and where, is `twain.insert`'s business.
 local closers = require("twain.closers")
@@ -217,6 +218,16 @@ function M.enter()
   end
   -- A mapped <CR> skips abbreviations, so expand them here as <Space> does
   return keycodes.ABBREVIATION .. keycodes.CR
+end
+
+--- The wrap key (`keys.wrap`, `<M-e>` by default): moves the closing
+--- character right after the cursor past the next expression, see
+--- `twain.wrap`. Not an expression mapping: it edits the line directly.
+function M.wrap()
+  local ctx = config.is_on("fast_wrap") and engine.at_cursor("")
+  if ctx then
+    require("twain.wrap").wrap(ctx.language)
+  end
 end
 
 return M

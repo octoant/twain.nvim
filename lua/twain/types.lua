@@ -41,7 +41,7 @@
 --- does not cover.
 ---@class twain.Language
 ---@field filetypes? string[] other filetypes that share the language: listing the language in `languages` turns them on too, unless they are listed themselves (`jinja` covers `twig`)
----@field pairs? table<string, string|false> extra pairs, opening -> closing (`["<"] = ">"`), only in this language. `false` removes a built-in pair.
+---@field pairs? table<string, string|false> extra pairs, opening -> closing (`["<"] = ">"`), only in this language. `false` removes a built-in pair. Their closers also count as closing characters for fast wrap.
 ---@field triggers? string[] characters that are mapped only to run the `open` handlers, without pairing (`%` in Jinja). The characters that `blocks` and `tags` need are added to it when the language is resolved.
 ---@field blocks? twain.Block[] delimiters typed at once: typing the opener's last character after the rest of it inserts the padded opener and closer with the cursor in between (`{` + `%` gives `{% ‸ %}`); <BS> in an empty one deletes all of it
 ---@field fences? string[] fence markers: typing the marker's last character at the start of a line, after the rest of it, opens a fenced block with the closing fence below (```` ``` ```` in Markdown)

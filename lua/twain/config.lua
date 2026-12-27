@@ -19,6 +19,7 @@ local log = require("twain.log")
 --- Which keys twain maps besides the opening and closing characters,
 --- which it always maps. See `M.schema.keys`.
 ---@class (exact) twain.Keys
+---@field wrap string|false key that wraps the next expression in the bracket just typed (insert mode); false: no key
 ---@field cr boolean map <CR>: split a pair, `split_string`, `close_block`, ...
 ---@field bs boolean map <BS>: delete a pair, an empty block
 ---@field space boolean map <Space>: pad a pair on both sides
@@ -134,14 +135,24 @@ M.schema = {
   keys = {
     type = "table",
     deep_extend = true,
-    default = { cr = true, bs = true, space = true },
+    default = {
+      wrap = "<M-e>",
+      cr = true,
+      bs = true,
+      space = true,
+    },
     fields = {
+      wrap = function(value)
+        return value == false or type(value) == "string", 'a key like "<M-e>" or false'
+      end,
       cr = "boolean",
       bs = "boolean",
       space = "boolean",
     },
     description = [[
       Keys to map besides the opening and closing characters:
+        • `wrap`: wraps the next expression in the bracket just typed;
+          false maps no key;
         • `cr`: splits a pair, a string, closes a block, ...;
         • `bs`: deletes a pair, an empty block;
         • `space`: pads a pair on both sides.

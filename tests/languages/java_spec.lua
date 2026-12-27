@@ -50,3 +50,8 @@ case("<CR> in a char: no split", {
   ]],
   parser = "java",
 })
+case("wrap moves a > after the cursor", {
+  before = "x = ‸>y",
+  keys = "<M-e>",
+  after = "x = ‸y>",
+})

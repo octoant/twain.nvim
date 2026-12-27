@@ -26,13 +26,17 @@ local function cursor()
   return row - 1, col
 end
 
+--- Tracks the closing character at (row, col), in the current buffer.
+---@param row integer 0-based
+---@param col integer 0-based
+function M.track_at(row, col)
+  vim.api.nvim_buf_set_extmark(0, NAMESPACE, row, col, { right_gravity = true })
+end
+
 --- Tracks the closing character right after the cursor. Runs through `<Cmd>`
 --- after the pair was inserted: an expression mapping may not touch the
 --- buffer, and the closer only exists once its keys are typed.
-function M.track()
-  local row, col = cursor()
-  vim.api.nvim_buf_set_extmark(0, NAMESPACE, row, col, { right_gravity = true })
-end
+function M.track() M.track_at(cursor()) end
 
 --- Keys that track the closing character after the cursor, to append after
 --- the keys inserting a pair.
