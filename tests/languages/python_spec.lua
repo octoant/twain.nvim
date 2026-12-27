@@ -14,3 +14,23 @@ case("other word: no pair", {
   keys = "x'",
   after = "x'‸",
 })
+case('""" opens a block', {
+  before = "‸",
+  keys = '"""',
+  after = '"""‸"""',
+})
+case("''' opens a block", {
+  before = "‸",
+  keys = "'''",
+  after = "'''‸'''",
+})
+case('<BS> deletes an empty """', {
+  before = "‸",
+  keys = '"""<BS>x',
+  after = "x‸",
+})
+case('<BS> in """ with text is plain', {
+  before = "‸",
+  keys = '"""ab<BS>',
+  after = '"""a‸"""',
+})

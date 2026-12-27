@@ -14,6 +14,11 @@ case("comparison: no pair", {
   keys = "<",
   after = "a <‸",
 })
+case('""" raw string', {
+  before = "‸",
+  keys = '"""',
+  after = '"""‸"""',
+})
 case("<CR> splits a string with +", {
   before = [[
     val s = "abc‸def"

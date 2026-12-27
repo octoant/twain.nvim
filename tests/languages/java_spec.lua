@@ -14,6 +14,11 @@ case("comparison: no pair", {
   keys = "<",
   after = "a <‸",
 })
+case('""" text block', {
+  before = "‸",
+  keys = '"""',
+  after = '"""‸"""',
+})
 case("<CR> splits a string with +", {
   before = [[
     String s = "abc‸def";

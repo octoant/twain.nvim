@@ -14,6 +14,11 @@ case("comparison: no pair", {
   keys = "<",
   after = "a <‸",
 })
+case('""" multi-line string', {
+  before = "‸",
+  keys = '"""',
+  after = '"""‸"""',
+})
 case("<CR> splits a string with +", {
   before = [[
     let s = "abc‸def"
