@@ -50,7 +50,8 @@ end
 --- An opening character (or a quote) is typed. In order:
 ---   1. a quote right before the same quote steps over it (`"ab‸"` + `"`),
 ---      unless it is escaped;
----   2. the rules decide whether the closing partner goes in.
+---   2. an `open` handler may type something else (`"""‸"""`);
+---   3. the rules decide whether the closing partner goes in.
 --- A bracket's inserted closer is tracked (`twain.closers`) so that
 --- typing it later steps over it.
 ---@param open string
@@ -69,6 +70,10 @@ function M.open(open, close)
       return open
     end
     return keycodes.right()  -- a quote right before the same quote steps over it
+  end
+  local keys = engine.handle("open", ctx)
+  if keys then
+    return keys
   end
   if not engine.decide(ctx) then
     return open
@@ -168,13 +173,18 @@ function M.language_key(char)
   return char
 end
 
---- <BS>. Both halves of a pair around the cursor go, or both spaces of
---- padding, or else one character as usual.
+--- <BS>. A `backspace` handler may delete more (an empty triple-quoted
+--- string); otherwise both halves of a pair around the cursor go, or both
+--- spaces of padding, or else one character as usual.
 ---@return string keys
 function M.backspace()
   local ctx = engine.at_cursor("")
   if not ctx then
     return keycodes.BS
+  end
+  local keys = engine.handle("backspace", ctx)
+  if keys then
+    return keys
   end
   if deletes_as_whole(ctx) or (config.is_on("space") and in_padding(ctx)) then
     return keycodes.BS .. keycodes.DEL

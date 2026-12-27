@@ -1,16 +1,17 @@
 --- The decisions: whether to pair, and what a key types instead.
 ---
 --- `twain.insert.actions` handles the key and asks this module before it
---- acts, in two steps:
+--- acts, in three steps:
 ---   1. `at_cursor(pair)`: the context of the key press, or nil where
 ---      twain is off (then the key types itself);
----   2. `decide(ctx)`: for an opening character, whether its closing
----      partner goes in.
+---   2. `handle(phase, ctx)`: the keys a handler wants instead, if any;
+---   3. `decide(ctx)`: for an opening character no handler took, whether
+---      its closing partner goes in.
 ---
---- The lists of rules are composed per filetype from the shared ones and what
---- the language at the cursor adds (`twain.languages`). Composing them is
---- done once per filetype and cached; `reset()` forgets them when the options
---- change.
+--- The lists of rules and handlers are composed per filetype from the shared
+--- ones and what the language at the cursor adds (`twain.languages`).
+--- Composing them is done once per filetype and cached; `reset()` forgets
+--- them when the options change.
 local config = require("twain.config")
 local context = require("twain.context")
 local languages = require("twain.languages")
@@ -18,12 +19,13 @@ local switch = require("twain.switch")
 
 local M = {}
 
---- Composed lists, per "<kind>:<filetype>": "rules:lua", ...
+--- Composed lists, per "<kind>:<filetype>": "rules:lua", "enter:html", ...
 ---@type table<string, table>
 local cache = {}
 
---- Forgets the composed rules, and the resolved languages, after something
---- they depend on changed: `setup()`. The next key press composes them again.
+--- Forgets the composed rules and handlers, and the resolved languages, after
+--- something they depend on changed: `setup()`. The next key press composes
+--- them again.
 function M.reset()
   cache = {}
   languages.reset()
@@ -60,10 +62,35 @@ local function rules_for(filetype)
   end)
 end
 
---- The first answer that is not nil, asking the entries in order and skipping
---- the ones turned off by name: how rules are run. An entry is called only
---- when the ones before it had no opinion, so a cheap rule placed early can
---- spare an expensive one (treesitter) later.
+--- The module holding the shared handlers of each phase (its `builtin`
+--- list), run after the language's own handlers. Required on first use.
+---@type table<twain.Phase, string?>
+local SHARED_HANDLERS = {
+  open      = "twain.handlers.open",
+  backspace = "twain.handlers.backspace",
+}
+
+--- Handlers of a phase for a filetype, in the order they are asked: the
+--- language's own (`language.open`, `.enter`, `.backspace`), then the shared
+--- ones. The shared handlers read the language's data (`tags`, `blocks`,
+--- `block_end`, ...) from the context, so one list serves every language.
+---@param phase twain.Phase
+---@param filetype string
+---@return twain.Handler[]
+local function handlers_for(phase, filetype)
+  return cached(phase .. ":" .. filetype, function()
+    local list = vim.list_extend({}, M.language(filetype)[phase] or {})
+    if SHARED_HANDLERS[phase] then
+      vim.list_extend(list, require(SHARED_HANDLERS[phase]).builtin)
+    end
+    return list
+  end)
+end
+
+--- The first answer that is not nil, asking the entries in order and
+--- skipping the ones turned off by name: how rules and handlers are run.
+--- An entry is called only when the ones before it had no opinion, so a
+--- cheap rule placed early can spare an expensive one (treesitter) later.
 ---@param entries { name: string }[]
 ---@param field "rule"|"handle"
 ---@param ctx twain.Context
@@ -112,6 +139,16 @@ function M.decide(ctx)
   end
   local answer = first_answer(rules_for(ctx.filetype), "rule", ctx)
   return answer == nil or answer
+end
+
+--- The keys the first handler of a phase wants for a context, or nil when
+--- no handler takes the key and it does what it usually does (pair, step
+--- over, split a pair, delete a pair).
+---@param phase twain.Phase
+---@param ctx twain.Context
+---@return string? keys
+function M.handle(phase, ctx)
+  return first_answer(handlers_for(phase, ctx.filetype), "handle", ctx)
 end
 
 return M
