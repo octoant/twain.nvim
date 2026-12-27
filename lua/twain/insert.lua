@@ -10,8 +10,9 @@
 ---   * the keys a language adds (`pairs`, `triggers`), per buffer, in each
 ---     buffer of that filetype.
 --- Every mapping is an expression mapping: the action returns the keys to
---- type, and decides on every press whether twain is on there, so turning
---- twain off never needs to unmap anything.
+--- type, and decides on every press whether twain is on there, so
+--- turning twain off never needs to unmap anything. The command line has
+--- its own, simpler pairs (`twain.cmdline`).
 local actions = require("twain.insert.actions")
 local closers = require("twain.closers")
 local config = require("twain.config")
@@ -118,7 +119,7 @@ end
 
 --- Maps the keys: the shared ones now, the ones of languages per buffer as
 --- filetypes are set. `config.keys` says which optional keys to map. Also
---- sets up the tracking of inserted closers.
+--- sets up the command line and the tracking of inserted closers.
 function M.setup()
   map_brackets(delimiters.BRACKETS)
   for quote in pairs(delimiters.QUOTES) do
@@ -136,6 +137,7 @@ function M.setup()
   if config.keys.wrap then
     vim.keymap.set("i", config.keys.wrap, actions.wrap, { desc = "Wrap the next expression" })
   end
+  require("twain.cmdline").setup()
   closers.setup()
   on_filetype(map_language)
 end

@@ -212,7 +212,7 @@ local LAZY = {
 }
 
 --- A context for the text of a line and the cursor in it, wherever the line
---- comes from.
+--- comes from: the buffer (`M.new`) or the command line (`M.cmdline`).
 ---
 --- `kind` follows from the pair: no pair is a key, the same character twice
 --- is a quote, two different ones a bracket. Reading a field that is not
@@ -257,6 +257,27 @@ end
 function M.new(pair, filetype, language)
   local col = vim.api.nvim_win_get_cursor(0)[2]
   return new(pair, filetype, language, vim.api.nvim_get_current_line(), col)
+end
+
+--- Context at the cursor on the command line: plain text, no syntax and no
+--- lines around it. The lazy fields are set to their empty values up front,
+--- so nothing ever asks treesitter or the buffer about the command line.
+--- The filetype is "" and the language empty: only the shared rules apply.
+---@param pair string two characters, e.g. "()", or "" for a key such as <BS>
+---@return twain.Context
+function M.cmdline(pair)
+  local ctx = new(pair, "", {}, vim.fn.getcmdline(), vim.fn.getcmdpos() - 1)
+  for key, value in pairs({
+    syntax = false,
+    has_parser = false,
+    string_quote = false,
+    string_prefix = "",
+    lines_above = "",
+    lines_below = "",
+  }) do
+    rawset(ctx, key, value)
+  end
+  return ctx
 end
 
 return M
