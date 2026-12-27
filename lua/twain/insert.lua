@@ -63,10 +63,11 @@ local function map_brackets(brackets, buffer)
 end
 
 --- Maps, in one buffer, the keys a language gives a meaning: both halves of
---- its pairs and its triggers. They go to `actions.language_key`, which looks
---- at the language at the cursor when the key is typed. Brackets and quotes
---- are skipped, since their global mappings already run the open handlers
---- (`{` of a Jinja `{%`).
+--- its pairs and its triggers. They go to `actions.language_key`, which
+--- looks at the language at the cursor when the key is typed: in a Markdown
+--- buffer with a Rust block, `|` pairs inside the block and is a plain
+--- character outside it. Brackets and quotes are skipped, since their
+--- global mappings already run the open handlers (`{` of a Jinja `{%`).
 ---@param bufnr integer
 ---@param filetype string
 local function map_language_keys(bufnr, filetype)
@@ -89,11 +90,13 @@ local function map_language_keys(bufnr, filetype)
   end
 end
 
---- Maps the keys of the buffer's language. A filetype that is off resolves to
---- an empty language and maps nothing.
+--- Maps the keys of the buffer's language, and of each language it injects
+--- (a ```rust block in Markdown) once one shows up. A filetype that is off
+--- resolves to an empty language and maps nothing.
 ---@param bufnr integer
 local function map_language(bufnr)
   map_language_keys(bufnr, vim.bo[bufnr].filetype)
+  require("twain.treesitter").on_injection(bufnr, function(filetype) map_language_keys(bufnr, filetype) end)
 end
 
 --- Calls `callback` for every buffer loaded now (twain loads late, after

@@ -1,7 +1,7 @@
 --- Runs one spec file in a fresh Neovim: `nvim --headless --clean -u NONE -l tests/harness.lua <spec>`.
 --- A spec calls these globals:
 ---
----   case(name, { before = ..., keys = ..., after = ..., filetype?, parser? })
+---   case(name, { before = ..., keys = ..., after = ..., filetype?, parser?, injections? })
 ---       Opens a buffer with the text `before`, `‸` marking the cursor,
 ---       types `keys` in Insert mode (keycode notation: "<CR>", "<BS>") and
 ---       expects the text `after`, `‸` where the cursor ended. A text that
@@ -11,6 +11,8 @@
 ---             if x then‸
 ---           ]],
 ---       `parser`: skipped when that treesitter parser is not installed.
+---       `injections`: embedded languages are parsed before typing, as
+---       highlighting would do, and the keys they add are mapped.
 ---   filetype(ft)          default filetype of the cases that follow ("lua")
 ---   setup(opts?)          twain.setup(); `languages` defaults to every built-in one
 ---   check(name, ok, got?) a test of its own: passes when `ok` is true
@@ -100,9 +102,21 @@ local typed_to
 --- Called from the typed keys, before <Esc> moves the cursor.
 function _G._harness_mark() typed_to = vim.api.nvim_win_get_cursor(0) end
 
+--- Parses the embedded languages of the buffer, and lets the callbacks that
+--- map their keys run: those are scheduled.
+local function parse_injections()
+  vim.treesitter.get_parser(0):parse(true)
+  local ran = false
+  vim.schedule(function() ran = true end)
+  vim.wait(1000, function() return ran end)
+end
+
 --- The buffer text after typing `keys` at `‸`, with `‸` where the cursor ended.
-local function typed(filetype, before, keys)
+local function typed(filetype, before, keys, injections)
   local start = open(filetype, before) and "A" or "i"
+  if injections then
+    parse_injections()
+  end
   typed_to = nil
   vim.api.nvim_feedkeys(vim.keycode(start .. keys .. "<Cmd>lua _harness_mark()<CR><Esc>"), "mtx", false)
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
@@ -160,7 +174,7 @@ function case(name, spec)
     return skip(label, "no " .. spec.parser .. " parser")
   end
   local after = unblock(spec.after)
-  local got = typed(ft, unblock(spec.before), spec.keys)
+  local got = typed(ft, unblock(spec.before), spec.keys, spec.injections)
   check(label, got == after, got)
 end
 

@@ -16,6 +16,7 @@ local config = require("twain.config")
 local context = require("twain.context")
 local languages = require("twain.languages")
 local switch = require("twain.switch")
+local treesitter = require("twain.treesitter")
 
 local M = {}
 
@@ -107,19 +108,23 @@ local function first_answer(entries, field, ctx)
   end
 end
 
---- The context at the cursor, with the buffer's filetype and language.
+--- The context at the cursor, with the filetype and language there: an
+--- injected language that is turned on, or else the buffer's.
 ---
 --- Nil where twain is off, and the key then types itself:
 ---   * turned off by the switch, see `twain.switch`;
 ---   * a prompt buffer (pickers, input boxes), where pairs get in the way;
 ---   * a filetype that `languages` does not turn on.
+---   * a filetype at the cursor that `languages` does not turn on. This is
+---     decided at the cursor, not per buffer: a Rust block in Markdown is on
+---     when "rust" is listed, whatever "markdown" is.
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@return twain.Context?
 function M.at_cursor(pair)
   if not switch.is_on() or vim.bo.buftype == "prompt" then
     return nil
   end
-  local filetype = vim.bo.filetype
+  local filetype = treesitter.filetype_at_cursor()
   if not languages.is_on(filetype) then
     return nil
   end

@@ -26,7 +26,7 @@ local M = {}
 ---@field prev string the byte before the cursor, "" at the start of the line
 ---@field next string the byte after the cursor, "" at the end of the line
 ---@field word string the identifier (`[%w_]+`) that ends right at the cursor, "" if none
----@field filetype string the filetype at the cursor: the buffer's
+---@field filetype string the filetype at the cursor: an injected language's (a ```` ```rust ```` block in Markdown), or else the buffer's
 ---@field language twain.Language the resolved language of that filetype (`twain.languages.get`)
 ---@field syntax "string"|"comment"|false lazy: whether the cursor is in a string or a comment according to treesitter; false in code and without a parser
 ---@field has_parser boolean lazy: whether the buffer has a treesitter parser
@@ -248,8 +248,8 @@ local function new(pair, filetype, language, line, col)
 end
 
 --- Context at the cursor in the current window and buffer. The filetype and
---- language are passed in, because the language at the cursor may be another
---- one later (`engine.at_cursor` decides).
+--- language are passed in, because the language at the cursor may be an
+--- injected one (`engine.at_cursor` finds it).
 ---@param pair string two characters, e.g. "()", or "" for a key such as <CR>
 ---@param filetype string at the cursor
 ---@param language twain.Language of that filetype
