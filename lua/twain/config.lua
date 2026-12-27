@@ -19,8 +19,8 @@ local log = require("twain.log")
 --- Which keys twain maps besides the opening and closing characters,
 --- which it always maps. See `M.schema.keys`.
 ---@class (exact) twain.Keys
----@field cr boolean map <CR>: split a pair
----@field bs boolean map <BS>: delete a pair
+---@field cr boolean map <CR>: split a pair, `split_string`, `close_block`, ...
+---@field bs boolean map <BS>: delete a pair, an empty block
 ---@field space boolean map <Space>: pad a pair on both sides
 
 --- The options. Each field is described in `M.schema`.

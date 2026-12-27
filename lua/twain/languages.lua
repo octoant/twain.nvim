@@ -15,7 +15,9 @@
 ---   1. what `languages` says: the filetype's own entry, else the entry of
 ---      the listed language whose `filetypes` name it (its owner);
 ---   2. the built-in language: the filetype's own module, else its owner's;
----   3. the user's table deep-merged over the built-in one.
+---   3. the user's table deep-merged over the built-in one;
+---   4. the trigger characters its `blocks` and `tags` need, added to
+---      `triggers`, so that `twain.insert` maps them.
 --- Built-in modules are data only and never change: the merge works on a
 --- copy.
 local config = require("twain.config")
@@ -117,7 +119,9 @@ function M.get(filetype)
     if not own then
       cache[filetype] = NONE
     else
-      cache[filetype] = vim.tbl_deep_extend("force", builtin(filetype), own == true and {} or own)
+      local language = vim.tbl_deep_extend("force", {}, builtin(filetype), own == true and {} or own)
+      language.triggers = vim.list_extend(language.triggers or {}, require("twain.handlers.open").triggers(language))
+      cache[filetype] = language
     end
   end
   return cache[filetype]

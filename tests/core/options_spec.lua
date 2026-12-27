@@ -44,6 +44,15 @@ case("group: prose turns on gitcommit", {
   after = "(‸)",
   filetype = "gitcommit",
 })
+check(
+  "enabled() lists the members",
+  vim.tbl_contains(languages.enabled(), "htmldjango"),
+  languages.enabled()
+)
+check(
+  "builtin() lists groups and members",
+  vim.tbl_contains(languages.builtin(), "prose") and vim.tbl_contains(languages.builtin(), "twig")
+)
 
 setup({ languages = { "lua", zig = { pairs = { ["|"] = "|" } } } })
 case("a language of your own", {
@@ -120,6 +129,12 @@ case("a language of your own with data only", {
   filetype = "zig",
 })
 setup({ languages = { jinja = { blocks = { { open = "{{ ", close = " }}" } } } } })
+case("blocks: a list of your own", {
+  before = "‸",
+  keys = "{{x",
+  after = "{{ x‸ }}",
+  filetype = "jinja",
+})
 case("blocks: the list replaces the built-in one", {
   before = "‸",
   keys = "{%",
@@ -134,6 +149,12 @@ case("filetypes of your own language", {
   filetype = "zon",
 })
 setup({ languages = { jinja = { filetypes = { "twig" } } } })
+case("filetypes replaced: twig still on", {
+  before = "‸",
+  keys = "{%",
+  after = "{% ‸ %}",
+  filetype = "twig",
+})
 case("filetypes replaced: liquid off", {
   before = "‸",
   keys = "(",

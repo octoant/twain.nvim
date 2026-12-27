@@ -42,6 +42,9 @@
 ---@class twain.Language
 ---@field filetypes? string[] other filetypes that share the language: listing the language in `languages` turns them on too, unless they are listed themselves (`jinja` covers `twig`)
 ---@field pairs? table<string, string|false> extra pairs, opening -> closing (`["<"] = ">"`), only in this language. `false` removes a built-in pair.
+---@field triggers? string[] characters that are mapped only to run the `open` handlers, without pairing (`%` in Jinja). The characters that `blocks` and `tags` need are added to it when the language is resolved.
+---@field blocks? twain.Block[] delimiters typed at once: typing the opener's last character after the rest of it inserts the padded opener and closer with the cursor in between (`{` + `%` gives `{% ‸ %}`); <BS> in an empty one deletes all of it
+---@field fences? string[] fence markers: typing the marker's last character at the start of a line, after the rest of it, opens a fenced block with the closing fence below (```` ``` ```` in Markdown)
 ---@field string_prefixes? table<string, string[]|"*"> quote -> identifiers that may stand right before it and still start a string (`f"`, `rb'`), or `"*"` for any identifier. Without it, a quote right after a word is taken for an apostrophe and does not pair.
 ---@field triple_quotes? string[] quotes that make triple-quoted strings: typing the third one inserts the closing three (`"""‸"""`)
 ---@field raw_string_prefixes? string[] string prefixes that make a raw string (`R` in C++), which <CR> does not split because concatenation would change its meaning
@@ -64,3 +67,9 @@
 ---@field after? string[] pair only after one of these; elsewhere the character is typed alone. `{}` means never.
 ---@field not_after? string[] never pair after one of these
 ---@field always_after? string[] always pair after one of these; wins over the other fields and runs before the language's other rules
+
+--- Delimiters typed at once (`twain.Language.blocks`). The padding is
+--- part of the strings, so `{% ` gives a space inside and `<%` does not.
+---@class twain.Block
+---@field open string the opener, padding included: `"{% "`
+---@field close string the closer, padding included: `" %}"`

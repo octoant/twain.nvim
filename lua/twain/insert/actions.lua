@@ -16,7 +16,7 @@
 ---   * <Space> between brackets pads both sides: `( ‸ )`;
 ---   * <BS> between a pair, or between the padding, deletes both halves;
 ---   * <CR> between brackets puts the closing one on its own line;
----   * per language: `<>` generics, `||` closure parameters.
+---   * per language: `<>` generics, `||` closure parameters, `{% %}` tags.
 --- Which keys are mapped, and where, is `twain.insert`'s business.
 local closers = require("twain.closers")
 local config = require("twain.config")
@@ -50,7 +50,7 @@ end
 --- An opening character (or a quote) is typed. In order:
 ---   1. a quote right before the same quote steps over it (`"ab‸"` + `"`),
 ---      unless it is escaped;
----   2. an `open` handler may type something else (`"""‸"""`);
+---   2. an `open` handler may type something else (a block, a closing tag);
 ---   3. the rules decide whether the closing partner goes in.
 --- A bracket's inserted closer is tracked (`twain.closers`) so that
 --- typing it later steps over it.
@@ -150,8 +150,9 @@ end
 ---   1. the opener of a language pair (`<` in Java, `|` in Rust): as `open`;
 ---   2. the closer of a language pair, with a tracked closer right after
 ---      the cursor: steps over it (`List<T‸>` + `>`);
----   3. the closer of a language pair elsewhere: as `close` (fly, padding);
----   4. otherwise a plain character. This is the case in a buffer where the
+---   3. a trigger (`%` in Jinja, `>` of tags): the open handlers decide;
+---   4. the closer of a language pair elsewhere: as `close` (fly, padding);
+---   5. otherwise a plain character. This is the case in a buffer where the
 ---      key was mapped for an injected language but the cursor is outside
 ---      it.
 ---@param char string
@@ -167,15 +168,17 @@ function M.language_key(char)
     return M.open(char, close)
   elseif closing_of(language, char) and closers.after_cursor(char) then
     return M.close(char) -- `f<T` + `>` steps over the `>` it inserted
+  elseif vim.tbl_contains(language.triggers or {}, char) then
+    return engine.handle("open", ctx) or char
   elseif closing_of(language, char) then
     return M.close(char)
   end
   return char
 end
 
---- <BS>. A `backspace` handler may delete more (an empty triple-quoted
---- string); otherwise both halves of a pair around the cursor go, or both
---- spaces of padding, or else one character as usual.
+--- <BS>. A `backspace` handler may delete more (an empty block, an empty
+--- triple-quoted string); otherwise both halves of a pair around the cursor
+--- go, or both spaces of padding, or else one character as usual.
 ---@return string keys
 function M.backspace()
   local ctx = engine.at_cursor("")

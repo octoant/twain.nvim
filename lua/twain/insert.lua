@@ -6,7 +6,7 @@
 ---   * brackets and quotes, globally, always;
 ---   * <BS>, <CR> and <Space>, globally, when `keys` asks for them and
 ---     nothing else maps them;
----   * the keys a language adds (`pairs`), per buffer, in each
+---   * the keys a language adds (`pairs`, `triggers`), per buffer, in each
 ---     buffer of that filetype.
 --- Every mapping is an expression mapping: the action returns the keys to
 --- type, and decides on every press whether twain is on there, so turning
@@ -63,9 +63,10 @@ local function map_brackets(brackets, buffer)
 end
 
 --- Maps, in one buffer, the keys a language gives a meaning: both halves of
---- its pairs. They go to `actions.language_key`, which looks at the language
---- at the cursor when the key is typed. Brackets and quotes are skipped,
---- since they are mapped globally.
+--- its pairs and its triggers. They go to `actions.language_key`, which looks
+--- at the language at the cursor when the key is typed. Brackets and quotes
+--- are skipped, since their global mappings already run the open handlers
+--- (`{` of a Jinja `{%`).
 ---@param bufnr integer
 ---@param filetype string
 local function map_language_keys(bufnr, filetype)
@@ -73,14 +74,14 @@ local function map_language_keys(bufnr, filetype)
     return
   end
   local language = engine.language(filetype)
-  local chars = {}
+  local chars = vim.list_extend({}, language.triggers or {})
   for open, close in pairs(language.pairs or {}) do
     if close then
       vim.list_extend(chars, { open, close })
     end
   end
   for _, char in ipairs(chars) do
-    -- Brackets and quotes are mapped everywhere already
+    -- Brackets and quotes are mapped everywhere and run the open handlers already
     local shared = delimiters.BRACKETS[char] or delimiters.QUOTES[char]
     if not shared then
       map(char, function() return actions.language_key(char) end, "Language key " .. char, bufnr)

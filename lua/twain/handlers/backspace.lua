@@ -1,8 +1,10 @@
 --- The <BS> handlers every language has. What twain typed at once, <BS>
 --- deletes at once while it is still empty:
+---   * `blocks`: `{% ‸ %}` + <BS> gives `‸` (Jinja), `<%‸ %>` (ERB);
 ---   * `triple_quotes`: `"""‸"""` + <BS> gives `‸` (Python, Julia, ...).
---- Each handler is shared code that acts only where the language has the data
---- it needs (`language.triple_quotes`).
+--- Each handler is shared code that acts only where the language has the
+--- data it needs (`language.blocks`, `language.triple_quotes`), so adding a
+--- block to a language is enough for <BS> to know it.
 ---
 --- Order of the `backspace` phase: the language's own (`language.backspace`),
 --- then these. When none takes the key, the shared behavior runs: a pair
@@ -25,6 +27,18 @@ end
 ---@type twain.Handler[]
 M.builtin = {
   {
+    -- `{% ‸ %}` + <BS> gives `‸`: the cursor sits right between the opener
+    -- and the closer of one of the language's blocks, padding included
+    name = "blocks",
+    handle = function(ctx)
+      for _, block in ipairs(ctx.language.blocks or {}) do
+        if vim.endswith(ctx.before, block.open) and vim.startswith(ctx.after, block.close) then
+          return delete_around(block.open, block.close)
+        end
+      end
+    end,
+  },
+  {
     -- `"""‸"""` + <BS> gives `‸` where the language has triple-quoted
     -- strings: three quotes on each side of the cursor
     name = "triple_quotes",
@@ -36,7 +50,7 @@ M.builtin = {
         end
       end
     end,
-  }
+  },
 }
 
 return M
