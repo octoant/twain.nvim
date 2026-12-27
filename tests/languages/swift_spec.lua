@@ -1,0 +1,27 @@
+filetype("swift")
+case("generics", {
+  before = "‸",
+  keys = "Array<",
+  after = "Array<‸>",
+})
+case("generics: step over", {
+  before = "‸",
+  keys = "Array<T> x",
+  after = "Array<T> x‸",
+})
+case("comparison: no pair", {
+  before = "a ‸",
+  keys = "<",
+  after = "a <‸",
+})
+case("<CR> splits a string with +", {
+  before = [[
+    let s = "abc‸def"
+  ]],
+  keys = "<CR>",
+  after = [[
+    let s = "abc" +
+    "‸def"
+  ]],
+  parser = "swift",
+})

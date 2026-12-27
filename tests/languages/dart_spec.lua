@@ -1,0 +1,27 @@
+filetype("dart")
+case("generics", {
+  before = "‸",
+  keys = "List<",
+  after = "List<‸>",
+})
+case("generics: step over", {
+  before = "‸",
+  keys = "List<T> x",
+  after = "List<T> x‸",
+})
+case("comparison: no pair", {
+  before = "a ‸",
+  keys = "<",
+  after = "a <‸",
+})
+case("<CR> splits a string with +", {
+  before = [[
+    var s = 'abc‸def';
+  ]],
+  keys = "<CR>",
+  after = [[
+    var s = 'abc' +
+    '‸def';
+  ]],
+  parser = "dart",
+})

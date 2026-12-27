@@ -26,11 +26,23 @@ case("table replaces a list", {
   after = "'''‸'",
   filetype = "python",
 })
+case("group: typescript turns on tsx", {
+  before = "‸",
+  keys = "Array<",
+  after = "Array<‸>",
+  filetype = "typescriptreact",
+})
 case("group: a member set to false stays off", {
   before = "‸",
   keys = "(",
   after = "(‸",
   filetype = "twig",
+})
+case("group: prose turns on gitcommit", {
+  before = "‸",
+  keys = "(",
+  after = "(‸)",
+  filetype = "gitcommit",
 })
 
 setup({ languages = { "lua", zig = { pairs = { ["|"] = "|" } } } })
@@ -60,8 +72,26 @@ check(
 
 -- a language's values come through `languages.<name>`
 setup({ languages = { java = { rules = { generics = { after = { "%f[%w_]%a[%w_]*$" } } } } } })
+case("rule data merged over the built-in", {
+  before = "‸",
+  keys = "list<",
+  after = "list<‸>",
+  filetype = "java",
+})
 setup({ languages = { java = { rules = { generics = false } } } })
+case("rule removed with false", {
+  before = "‸",
+  keys = "a <",
+  after = "a <‸>",
+  filetype = "java",
+})
 setup({ languages = { "java" }, disable = { "generics" } })
+case("rule turned off by name", {
+  before = "‸",
+  keys = "a <",
+  after = "a <‸>",
+  filetype = "java",
+})
 setup({ languages = { html = { tags = { void = { "br", "my-el" } } } } })
 case("tag values merged over the built-in", {
   before = "‸",
