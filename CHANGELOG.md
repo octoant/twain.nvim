@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/octoant/twain.nvim/compare/v0.7.0...v0.8.0) (2026-12-27)
+
+
+### Features
+
+* more languages as data ([b7fbd66](https://github.com/octoant/twain.nvim/commit/b7fbd66ac2b30974e013a8e7873d9bf27d6d5449a51436c8d41a8701110ad233))
+
 ## [0.7.0](https://github.com/octoant/twain.nvim/compare/v0.6.0...v0.7.0) (2026-12-26)
 
 
