@@ -14,6 +14,15 @@ case("comparison: no pair", {
   keys = "<",
   after = "a <‸",
 })
+case("/** closes */", {
+  before = "‸",
+  keys = "/**<CR>x",
+  after = [[
+    /**
+     * x‸
+     */
+  ]],
+})
 case("tagged template", {
   before = "‸",
   keys = "html`",

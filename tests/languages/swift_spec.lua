@@ -14,6 +14,15 @@ case("comparison: no pair", {
   keys = "<",
   after = "a <‸",
 })
+case("/** closes */", {
+  before = "‸",
+  keys = "/**<CR>x",
+  after = [[
+    /**
+     * x‸
+     */
+  ]],
+})
 case('""" multi-line string', {
   before = "‸",
   keys = '"""',

@@ -4,6 +4,15 @@ case('""" multi-line string', {
   keys = '"""',
   after = '"""‸"""',
 })
+case("/** closes */", {
+  before = "‸",
+  keys = "/**<CR>x",
+  after = [[
+    /**
+     * x‸
+     */
+  ]],
+})
 case("<CR> splits a string with +", {
   before = [[
     val s = "abc‸def"

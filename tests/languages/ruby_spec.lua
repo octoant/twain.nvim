@@ -14,6 +14,33 @@ case("or: no pair", {
   keys = "|",
   after = "a |‸",
 })
+case("def adds end", {
+  before = "def f(a)‸",
+  keys = "<CR>y",
+  after = [[
+    def f(a)
+      y‸
+    end
+  ]],
+})
+case("class adds end", {
+  before = "class A‸",
+  keys = "<CR>y",
+  after = [[
+    class A
+      y‸
+    end
+  ]],
+})
+case("do |x| adds end", {
+  before = "xs.each do |x|‸",
+  keys = "<CR>y",
+  after = [[
+    xs.each do |x|
+      y‸
+    end
+  ]],
+})
 case("modifier if: no end", {
   before =[[
     y if x‸

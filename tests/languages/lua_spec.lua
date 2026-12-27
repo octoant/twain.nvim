@@ -9,6 +9,37 @@ case("| is plain", {
   keys = "(|",
   after = "(|‸)",
 })
+-- <CR> in a string splits it with ..
+case('<CR> splits a "string"', {
+  before = [[
+    x = "abc‸def"
+  ]],
+  keys = "<CR>y",
+  after = [[
+    x = "abc" ..
+    "y‸def"
+  ]],
+})
+case("<CR> splits a 'string'", {
+  before = [[
+    x = 'abc‸def'
+  ]],
+  keys = "<CR>",
+  after = [[
+    x = 'abc' ..
+    '‸def'
+  ]],
+})
+case("<CR> after a closed string is plain", {
+  before = [[
+    x = "abc"‸
+  ]],
+  keys = "<CR>y",
+  after = [[
+    x = "abc"
+    y‸
+  ]],
+})
 case("<CR> after an escape does not split", {
   before = [[
     x = "ab\\‸def"
@@ -24,6 +55,40 @@ case("<CR> in [[ ]] does not split", {
   keys = "<CR>",
   after = "x = [[abc\n‸def]]",
 })
+-- <CR> after a line that opens a block adds its end
+case("then adds end", {
+  before = [[
+    if x then‸
+  ]],
+  keys = "<CR>y()",
+  after = [[
+    if x then
+      y()‸
+    end
+  ]],
+})
+case("do adds end", {
+  before = [[
+    for i = 1, 2 do‸
+  ]],
+  keys = "<CR>y()",
+  after = [[
+    for i = 1, 2 do
+      y()‸
+    end
+  ]],
+})
+case("function adds end", {
+  before = [[
+    local function f(a)‸
+  ]],
+  keys = "<CR>y()",
+  after = [[
+    local function f(a)
+      y()‸
+    end
+  ]],
+})
 case("already closed: no end", {
   before = [[
     if x then‸
@@ -33,6 +98,21 @@ case("already closed: no end", {
   after = [[
     if x then
       y()‸
+    end
+  ]],
+})
+case("inner block, outer end below", {
+  before = [[
+    if a then
+      for i = 1, 2 do‸
+    end
+  ]],
+  keys = "<CR>y()",
+  after = [[
+    if a then
+      for i = 1, 2 do
+        y()‸
+      end
     end
   ]],
 })

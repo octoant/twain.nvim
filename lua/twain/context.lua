@@ -30,6 +30,8 @@ local M = {}
 ---@field language twain.Language the resolved language of that filetype (`twain.languages.get`)
 ---@field syntax "string"|"comment"|false lazy: whether the cursor is in a string or a comment according to treesitter; false in code and without a parser
 ---@field has_parser boolean lazy: whether the buffer has a treesitter parser
+---@field string_quote string|false lazy: the quote (`"` or `'`) of the one-line string around the cursor; false outside one, and for triple-quoted, multi-line or bracketed strings
+---@field string_prefix string lazy: the letters right before that quote (`f`, `u8`, `R`), "" if none
 ---@field lines_above string lazy: up to 100 lines above the cursor line, joined with "\n"
 ---@field lines_below string lazy: up to 100 lines below the cursor line, joined with "\n"
 
@@ -43,9 +45,10 @@ local STRING_TYPES = { "string", "char", "template", "heredoc", "raw_" }
 --- Substrings of node types that are comments.
 local COMMENT_TYPES = { "comment" }
 --- Substrings of node types that are code inside a string: `{x}` in an
---- f-string, `${x}` in a template literal. Found before the string around
---- them, they make the cursor count as code.
-local CODE_TYPES = { "interpolation", "substitution", "template_substitution", "format_expression" }
+--- f-string, `${x}` in a template literal, the space between the adjacent
+--- literals of a `concatenated_string` (`"a" "b"`). Found before the string
+--- around them, they make the cursor count as code.
+local CODE_TYPES = { "interpolation", "substitution", "template_substitution", "format_expression", "concatenated" }
 --- How many ancestors of the node at the cursor are looked at. A string or
 --- comment is always close to the leaves; going further up would only find
 --- statements and blocks, and cost time.
@@ -65,6 +68,21 @@ local function type_matches(node_type, patterns)
   return false
 end
 
+--- The innermost meaningful syntax around the cursor: string, comment or
+--- code (nil).
+---
+--- Looks at the node that ends right before the cursor (column - 1), since
+--- the character being typed goes after it: at `"ab‸"` that node is the
+--- string's content. Injections are included, so a Lua string inside a
+--- Markdown code block is found. Walks up at most `MAX_DEPTH` ancestors and
+--- stops at the first one that is code inside a string, a comment or a
+--- string. For a string it also returns the outermost string node, whose
+--- range starts at the opening quote (`quote_of` reads it).
+---
+--- The tree is brought up to date with the cursor line first
+--- (`treesitter.fresh_parser`). No parser gives `nil, false`: the rules then
+--- fall back on counting quotes. A failing
+--- `get_node` (rare, during edits) gives `nil, true`: code.
 ---@return ("string"|"comment")?, boolean has_parser, TSNode? string_node
 local function syntax_at_cursor()
   if not treesitter.fresh_parser() then
@@ -89,7 +107,11 @@ local function syntax_at_cursor()
       -- `string_content` sits inside `string`: the quotes belong to the outer
       -- node, so climb to the last ancestor that is still a string
       local parent = node:parent()
-      while parent and type_matches(parent:type(), STRING_TYPES) do
+      while
+        parent
+        and type_matches(parent:type(), STRING_TYPES)
+        and not type_matches(parent:type(), CODE_TYPES)
+      do
         node, parent = parent, parent:parent()
       end
       return "string", true, node
@@ -99,13 +121,51 @@ local function syntax_at_cursor()
   return nil, true
 end
 
---- Fills the lazy syntax fields at once (`syntax`, `has_parser`): they come
---- from the same treesitter lookup.
+--- The quote and prefix of a plain one-line string node: `"..."` or `'...'`,
+--- after optional letters such as `f`, `b`, `u8` or `R`.
+---
+--- Nil for strings that <CR> cannot split by closing and reopening them:
+--- multi-line strings, triple-quoted ones (`"""..."""`) and strings without
+--- a quote at their start (`[[...]]` in Lua, `` `...` ``). Whether a prefix
+--- makes the string raw, so that splitting would change its meaning, is the
+--- language's business (`raw_string_prefixes`), not this function's.
+---@param node TSNode
+---@return string? quote, string? prefix
+local function quote_of(node)
+  local start_row, start_col, end_row, end_col = node:range()
+  if start_row ~= end_row then
+    return nil
+  end
+  -- Right after the closing quote the cursor is outside the string
+  if vim.api.nvim_win_get_cursor(0)[2] >= end_col then
+    return nil
+  end
+  local line = vim.api.nvim_buf_get_lines(0, start_row, start_row + 1, false)[1] or ""
+  local prefix, quote = line:sub(start_col + 1):match("^(%a*)([\"'])")
+  if not quote then
+    return nil
+  end
+  local opening = line:sub(start_col + #prefix + 1, start_col + #prefix + 3)
+  if opening == quote:rep(3) then
+    return nil
+  end
+  return quote, prefix
+end
+
+--- Fills the four lazy syntax fields at once (`syntax`, `has_parser`,
+--- `string_quote`, `string_prefix`): they come from the same treesitter
+--- lookup, so reading any one of them computes them all.
 ---@param ctx twain.Context
 local function compute_syntax(ctx)
-  local syntax, has_parser, _ = syntax_at_cursor()
+  local syntax, has_parser, string_node = syntax_at_cursor()
   rawset(ctx, "syntax", syntax or false)
   rawset(ctx, "has_parser", has_parser)
+  local quote, prefix
+  if string_node then
+    quote, prefix = quote_of(string_node)
+  end
+  rawset(ctx, "string_quote", quote or false)
+  rawset(ctx, "string_prefix", prefix or "")
 end
 
 --- Lines read on each side of the cursor line for brace matching. Balanced
@@ -132,6 +192,14 @@ local LAZY = {
   has_parser = function(ctx)
     compute_syntax(ctx)
     return ctx.has_parser
+  end,
+  string_quote = function(ctx)
+    compute_syntax(ctx)
+    return ctx.string_quote
+  end,
+  string_prefix = function(ctx)
+    compute_syntax(ctx)
+    return ctx.string_prefix
   end,
   lines_above = function(ctx)
     compute_block(ctx)

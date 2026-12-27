@@ -28,8 +28,8 @@
 ---@field handle fun(ctx: twain.Context): string?
 
 --- The key a handler is about: `open` (an opening character or a trigger
---- character), backspace` (<BS>).
----@alias twain.Phase "open"|"backspace"
+--- character), `enter` (<CR>), `backspace` (<BS>).
+---@alias twain.Phase "open"|"enter"|"backspace"
 
 --- What a language adds to the shared behavior. A built-in language is a
 --- table returned by `twain.languages.<name>`; the user's
@@ -44,8 +44,13 @@
 ---@field pairs? table<string, string|false> extra pairs, opening -> closing (`["<"] = ">"`), only in this language. `false` removes a built-in pair.
 ---@field string_prefixes? table<string, string[]|"*"> quote -> identifiers that may stand right before it and still start a string (`f"`, `rb'`), or `"*"` for any identifier. Without it, a quote right after a word is taken for an apostrophe and does not pair.
 ---@field triple_quotes? string[] quotes that make triple-quoted strings: typing the third one inserts the closing three (`"""‸"""`)
+---@field raw_string_prefixes? string[] string prefixes that make a raw string (`R` in C++), which <CR> does not split because concatenation would change its meaning
+---@field string_concat? { operator: string, quotes?: string[] } Enter inside a one-line string closes it, puts `operator` after it and reopens it on the next line. `""` is for languages that join adjacent literals (C). `quotes` lists the quotes this applies to (default `"` and `'`).
+---@field block_end? { text: string, after: string[], not_after?: string[] } Enter at the end of a line that matches one of `after` (and none of `not_after`) adds `text` on a line below, unless the block is already closed there. Patterns are Lua patterns matched against the line with trailing blanks trimmed.
+---@field doc_comment? { open: string[], leader: string, close: string } Enter right after one of `open` adds `close` on a line below, and starts the line in between with `leader` when Vim's own comment continuation does not
 ---@field rules? table<string, twain.PairRule|twain.Rule|false> when the language's characters pair, by name. A `twain.PairRule` (data) or a `twain.Rule` (a function). `false` removes a built-in rule. They run between the shared rules about what the character means and the shared rules about where it is typed.
 ---@field open? twain.Handler[] code run when an opening character or trigger is typed, before the shared handlers
+---@field enter? twain.Handler[] code run on <CR>, before the shared handlers and before splitting a bracket pair
 ---@field backspace? twain.Handler[] code run on <BS>, before the shared handlers and before deleting a pair
 
 --- When a character pairs, as data. Each pattern is a Lua pattern matched

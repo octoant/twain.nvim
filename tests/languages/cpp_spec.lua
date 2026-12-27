@@ -19,6 +19,15 @@ case("raw string prefix", {
   keys = 'R"',
   after = 'R"‸"',
 })
+case("/** closes */", {
+  before = "‸",
+  keys = "/**<CR>x",
+  after = [[
+    /**
+     * x‸
+     */
+  ]],
+})
 case("<CR> splits a string", {
   before = [[
     auto s = "abc‸def";

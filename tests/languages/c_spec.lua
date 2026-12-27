@@ -19,6 +19,38 @@ case("u8 string prefix", {
   keys = 'u8"',
   after = 'u8"‸"',
 })
+case("<CR> splits a string", {
+  before = [[
+    char *s = "abc‸def";
+  ]],
+  keys = "<CR>",
+  after = [[
+    char *s = "abc"
+    "‸def";
+  ]],
+})
+case("<CR> splits a string that was split before", {
+  before = [[
+    char *s = "ab"
+    "cd‸ef";
+  ]],
+  keys = "<CR>",
+  after = [[
+    char *s = "ab"
+    "cd"
+    "‸ef";
+  ]],
+})
+case("<CR> between adjacent strings is plain", {
+  before = [[
+    char *s = "ab" ‸"cd";
+  ]],
+  keys = "<CR>",
+  after = [[
+    char *s = "ab" 
+    ‸"cd";
+  ]],
+})
 case("<CR> in a char: no split", {
   before = [[
     char c = 'a‸';
@@ -27,6 +59,15 @@ case("<CR> in a char: no split", {
   after = [[
     char c = 'a
     ‸';
+  ]],
+})
+case("/** closes */", {
+  before = "‸",
+  keys = "/**<CR>x",
+  after = [[
+    /**
+     * x‸
+     */
   ]],
 })
 case("/** already closed", {

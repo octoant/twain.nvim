@@ -192,10 +192,10 @@ function M.backspace()
   return keycodes.BS
 end
 
---- <CR>. Left to the completion menu when it is open. Otherwise between a
---- bracket pair the closer goes on its own line with an indented empty line
---- in between; else a plain <CR>, after expanding an Insert-mode abbreviation
---- as a typed <CR> would.
+--- <CR>. Left to the completion menu when it is open. Otherwise an `enter`
+--- handler may type something else (split a string, end a block, close a
+--- doc comment, split tags); between a bracket pair the closer goes on its
+--- own line with an indented empty line in between; else a plain <CR>.
 ---@return string keys
 function M.enter()
   -- With the completion menu open, <CR> belongs to the menu
@@ -203,8 +203,14 @@ function M.enter()
     return keycodes.CR
   end
   local ctx = engine.at_cursor("")
-  if ctx and delimiters.is_bracket_pair(ctx.prev .. ctx.next) then
-    return keycodes.SPLIT
+  if ctx then
+    local keys = engine.handle("enter", ctx)
+    if keys then
+      return keys
+    end
+    if delimiters.is_bracket_pair(ctx.prev .. ctx.next) then
+      return keycodes.SPLIT
+    end
   end
   -- A mapped <CR> skips abbreviations, so expand them here as <Space> does
   return keycodes.ABBREVIATION .. keycodes.CR

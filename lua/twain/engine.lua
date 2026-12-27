@@ -67,6 +67,7 @@ end
 ---@type table<twain.Phase, string?>
 local SHARED_HANDLERS = {
   open      = "twain.handlers.open",
+  enter     = "twain.handlers.enter",
   backspace = "twain.handlers.backspace",
 }
 

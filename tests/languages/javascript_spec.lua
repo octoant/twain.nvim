@@ -14,6 +14,15 @@ case("no tags", {
   keys = "<div>",
   after = "<div>‸",
 })
+case("/** closes */", {
+  before = "‸",
+  keys = "/**<CR>x",
+  after = [[
+    /**
+     * x‸
+     */
+  ]],
+})
 case("<CR> splits a string with +", {
   before = [[
     const s = 'abc‸def';
