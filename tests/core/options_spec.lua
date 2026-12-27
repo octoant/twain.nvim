@@ -141,6 +141,10 @@ case("blocks: the list replaces the built-in one", {
   after = "{%‸}",
   filetype = "jinja",
 })
+local triggers = { "@" }
+setup({ languages = { jinja = { triggers = triggers } } })
+languages.get("jinja")
+check("triggers: your list is not changed", vim.deep_equal(triggers, { "@" }), triggers)
 setup({ languages = { zig = { filetypes = { "zon" }, pairs = { ["|"] = "|" } } } })
 case("filetypes of your own language", {
   before = "‸",

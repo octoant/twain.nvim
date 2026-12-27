@@ -120,7 +120,11 @@ function M.get(filetype)
       cache[filetype] = NONE
     else
       local language = vim.tbl_deep_extend("force", {}, builtin(filetype), own == true and {} or own)
-      language.triggers = vim.list_extend(language.triggers or {}, require("twain.handlers.open").triggers(language))
+      -- A new list: the merge shares the user's own, which must not change
+      language.triggers = vim.list_extend(
+        vim.list_extend({}, language.triggers or {}),
+        require("twain.handlers.open").triggers(language)
+      )
       cache[filetype] = language
     end
   end
