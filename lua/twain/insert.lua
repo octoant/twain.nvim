@@ -24,7 +24,8 @@ local M = {}
 --- Augroup of the FileType autocmd that maps language keys per buffer.
 local AUGROUP = "twain.insert"
 
---- Description of the mapping of an opening character.
+--- Description of the mapping of an opening character. `:checkhealth
+--- twain` looks for it to tell whether another plugin took the key over.
 ---@param open string
 ---@param close string
 ---@return string

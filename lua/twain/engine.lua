@@ -162,4 +162,19 @@ function M.handle(phase, ctx)
   return first_answer(handlers_for(phase, ctx.filetype), "handle", ctx)
 end
 
+--- What is configured, for `:checkhealth twain`: names turned off, rules
+--- and handlers added, filetypes turned on and filetypes with a built-in
+--- language.
+---@return { off: string[], added_rules: string[], added_handlers: string[], languages: string[], builtin: string[] }
+function M.describe()
+  local added = additions.names()
+  return {
+    off = config.disable,
+    added_rules = added.rules,
+    added_handlers = added.handlers,
+    builtin = languages.builtin(),
+    languages = languages.enabled(),
+  }
+end
+
 return M
