@@ -1,0 +1,50 @@
+name: Feature request
+description: A language, a rule or a key that twain should handle.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most requests are one of three kinds. A new language, or a value of a built-in
+        one (a string prefix, a block keyword): that is data, and it can often be tried
+        in your own config first with `languages.<filetype> = { ... }`. A new rule or
+        handler: try it with `add_rule()` or `add_handler()` (`:help twain-api`). A new
+        behavior of the shared core.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - A new language, or a value of a built-in one
+        - A rule or handler
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: case
+    attributes:
+      label: The text, the keys and what should happen
+      description: Before and after with `‸` for the cursor, and the keys in between, as in the tests.
+      render: text
+      placeholder: |
+        filetype: zig
+        before:   f(‸)
+        keys:     |
+        after:    f(|‸|)
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: Where it comes up, and what other editors or plugins do there, if you know.
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried
+      description: A `languages` table, `add_rule()` or `add_handler()` that gets close, if any.
+      render: lua

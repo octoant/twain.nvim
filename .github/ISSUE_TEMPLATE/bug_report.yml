@@ -1,0 +1,95 @@
+name: Bug report
+description: twain typed something it should not have, or did not type what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. A bug in twain is almost always "with this text and
+        the cursor here, I typed these keys and got that". Write it the same way the
+        tests do, with `‸` for the cursor (or `|` if you cannot type `‸`), and it can
+        become a test case as is.
+
+  - type: input
+    id: filetype
+    attributes:
+      label: Filetype
+      description: "`:set filetype?` in the buffer. For a block inside another language (a ```rust block in Markdown), name both."
+      placeholder: lua
+    validations:
+      required: true
+
+  - type: textarea
+    id: before
+    attributes:
+      label: Text before, with ‸ at the cursor
+      render: text
+      placeholder: |
+        local t = {‸}
+    validations:
+      required: true
+
+  - type: input
+    id: keys
+    attributes:
+      label: Keys typed in Insert mode
+      description: "Special keys as Vim writes them: `<CR>`, `<BS>`, `<Space>`, `<M-e>`."
+      placeholder: "<CR>x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected text, with ‸ at the cursor
+      render: text
+      placeholder: |
+        local t = {
+          x‸
+        }
+    validations:
+      required: true
+
+  - type: textarea
+    id: got
+    attributes:
+      label: What you got, with ‸ at the cursor
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal config
+      description: |
+        Does it happen with only twain? Save this as `repro.lua`, adjust `setup()`, and run
+        `NVIM_APPNAME=twain-repro nvim -u repro.lua`. If it only happens with another
+        plugin (a completion plugin, another pairs plugin), add that plugin here.
+      render: lua
+      value: |
+        vim.pack.add({ "https://github.com/octoant/twain.nvim" })
+        require("twain").setup({ language = { "lua" } })
+      validations:
+        required: true
+
+  - type: textarea
+    id: health
+    attributes:
+      label: ":checkhealth twain"
+      description: The whole output, run in the buffer where it happens.
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: version
+    attributes:
+      label: Versions
+      description: "`nvim --version` (the first lines), and the twain version or commit."
+      render: text
+      placeholder: |
+        NVIM v0.12.0
+        twain v0.8.0
+    validations:
+      required: true
