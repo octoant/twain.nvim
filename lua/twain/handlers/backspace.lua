@@ -6,9 +6,10 @@
 --- data it needs (`language.blocks`, `language.triple_quotes`), so adding a
 --- block to a language is enough for <BS> to know it.
 ---
---- Order of the `backspace` phase: the language's own (`language.backspace`),
---- then these. When none takes the key, the shared behavior runs: a pair
---- around the cursor is deleted whole, or one character as usual.
+--- Order of the `backspace` phase: handlers added with `add_handler`, then
+--- the language's own (`language.backspace`), then these. When none takes
+--- the key, the shared behavior runs: a pair around the cursor is deleted
+--- whole, or one character as usual.
 local keycodes = require("twain.keycodes")
 
 local M = {}

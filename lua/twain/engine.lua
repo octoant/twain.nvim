@@ -9,9 +9,11 @@
 ---      its closing partner goes in.
 ---
 --- The lists of rules and handlers are composed per filetype from the shared
---- ones and what the language at the cursor adds (`twain.languages`).
+--- ones, what the language at the cursor adds (`twain.languages`) and
+--- what was added with `add_rule`/`add_handler` (`twain.additions`).
 --- Composing them is done once per filetype and cached; `reset()` forgets
---- them when the options change.
+--- them when the options or the additions change.
+local additions = require("twain.additions")
 local config = require("twain.config")
 local context = require("twain.context")
 local languages = require("twain.languages")
@@ -24,9 +26,9 @@ local M = {}
 ---@type table<string, table>
 local cache = {}
 
---- Forgets the composed rules and handlers, and the resolved languages, after
---- something they depend on changed: `setup()`. The next key press composes
---- them again.
+--- Forgets the composed rules and handlers, and the resolved languages,
+--- after something they depend on changed: `setup()`, `add_rule()`,
+--- `add_handler()`. The next key press composes them again.
 function M.reset()
   cache = {}
   languages.reset()
@@ -51,15 +53,16 @@ end
 
 --- Rules for a filetype, in the order they are asked: the shared rules about
 --- meaning, the language's own (`language.rules`), the shared rules about
---- position. `twain.rules` is required here rather than at the top, so it
---- loads with the first pair, not with the plugin.
+--- position. Rules added with `add_rule()` go where they asked to be
+--- (`before`), or first. `twain.rules` is required here rather than at
+--- the top, so it loads with the first pair, not with the plugin.
 ---@param filetype string
 ---@return twain.NamedRule[]
 local function rules_for(filetype)
   return cached("rules:" .. filetype, function()
     local rules = require("twain.rules")
     local list = vim.list_extend(vim.list_extend({}, rules.meaning), rules.of_language(M.language(filetype)))
-    return vim.list_extend(list, rules.position)
+    return additions.place_rules(vim.list_extend(list, rules.position))
   end)
 end
 
@@ -73,9 +76,11 @@ local SHARED_HANDLERS = {
 }
 
 --- Handlers of a phase for a filetype, in the order they are asked: the
---- language's own (`language.open`, `.enter`, `.backspace`), then the shared
---- ones. The shared handlers read the language's data (`tags`, `blocks`,
---- `block_end`, ...) from the context, so one list serves every language.
+--- language's own (`language.open`, `.enter`, `.backspace`), then the
+--- shared ones. Handlers added with `add_handler()` go where they asked to
+--- be (`before`), or first. The shared handlers read the language's data
+--- (`tags`, `blocks`, `block_end`, ...) from the context, so one list serves
+--- every language.
 ---@param phase twain.Phase
 ---@param filetype string
 ---@return twain.Handler[]
@@ -85,7 +90,7 @@ local function handlers_for(phase, filetype)
     if SHARED_HANDLERS[phase] then
       vim.list_extend(list, require(SHARED_HANDLERS[phase]).builtin)
     end
-    return list
+    return additions.place_handlers(phase, list)
   end)
 end
 

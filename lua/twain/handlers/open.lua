@@ -7,9 +7,9 @@
 --- Each is shared code that acts only where the language has the data it
 --- needs, and reads its values from there.
 ---
---- Order of the `open` phase: the language's own (`language.open`), then
---- these. When none takes the key, the rules decide whether the character
---- pairs.
+--- Order of the `open` phase: handlers added with `add_handler`, then the
+--- language's own (`language.open`), then these. When none takes the key,
+--- the rules decide whether the character pairs.
 ---
 --- Some of these are about characters that pair nothing (`%`, `>`): those
 --- are mapped as the language's triggers (`M.triggers`).

@@ -8,9 +8,10 @@
 ---     adds its `end`;
 ---   * `close_doc_comment` (`doc_comment`): <CR> after `/**` adds ` */`.
 ---
---- Order of the `enter` phase: the language's own (`language.enter`), then
---- these. When none takes the key, the shared behavior runs: between a
---- bracket pair the closer goes on its own line, elsewhere a plain <CR>.
+--- Order of the `enter` phase: handlers added with `add_handler`, then the
+--- language's own (`language.enter`), then these. When none takes the key,
+--- the shared behavior runs: between a bracket pair the closer goes on its
+--- own line, elsewhere a plain <CR>.
 ---
 --- The keys returned go through an expression mapping, so new lines come
 --- from typed <CR>s and get Vim's indent; nothing here sets indent itself,

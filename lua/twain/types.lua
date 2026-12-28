@@ -2,9 +2,10 @@
 -- Type definitions of twain, for lua-language-server. Never required at
 -- runtime: `---@meta` tells the server this file only declares types.
 --
--- The types that belong to one module are declared there (`twain.Config` in
--- config, `twain.Context` in context); the ones below are shared by several
--- modules and by users who write rules and languages of their own.
+-- The types that belong to one module are declared there (`twain.Config`
+-- in config, `twain.Context` in context, `twain.AddOpts` in
+-- additions); the ones below are shared by several modules and by users who
+-- write rules, handlers and languages of their own.
 
 --- Decides whether an opening character gets its closing partner. Answers
 --- `true` (pair), `false` (type only the character) or `nil` (no opinion:
@@ -12,7 +13,8 @@
 --- at all the pair goes in.
 ---@alias twain.Rule fun(ctx: twain.Context): boolean?
 
---- A rule with the name that turns it off (`disable = { name }`).
+--- A rule with the name that turns it off (`disable = { name }`) and that
+--- other rules can be placed before (`add_rule(..., { before = name })`).
 ---@class twain.NamedRule
 ---@field name string turned off with `disable = { name }`
 ---@field rule twain.Rule

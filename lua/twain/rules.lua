@@ -18,7 +18,8 @@
 --- `M.meaning` and `M.position` hold the rules shared by every language. A
 --- language describes its own with data (`language.rules`, see
 --- `twain.PairRule`); `M.of_language` turns that data into rules that run
---- between the two lists. Every rule has a name that `disable` turns off.
+--- between the two lists. Rules added with `twain.add_rule()` are placed
+--- by `twain.additions`. Every rule has a name that `disable` turns off.
 local text = require("twain.text")
 
 local M = {}
