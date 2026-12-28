@@ -70,8 +70,8 @@ body:
       value: |
         vim.pack.add({ "https://github.com/octoant/twain.nvim" })
         require("twain").setup({ language = { "lua" } })
-      validations:
-        required: true
+    validations:
+      required: true
 
   - type: textarea
     id: health
