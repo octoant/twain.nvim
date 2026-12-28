@@ -82,14 +82,21 @@ body:
     validations:
       required: true
 
-  - type: textarea
-    id: version
+  - type: input
+    id: twain-version
     attributes:
-      label: Versions
-      description: "`nvim --version` (the first lines), and the twain version or commit."
+      label: twain version
+      description: The release tag, or the commit if you track main.
+      placeholder: v0.8.0  # x-release-please-version
+    validations:
+      required: true
+
+  - type: textarea
+    id: nvim-version
+    attributes:
+      label: Neovim versions
+      description: The first lines of `nvim --version`.
       render: text
-      placeholder: |
-        NVIM v0.12.0
-        twain v0.8.0
+      placeholder: NVIM v0.12.0
     validations:
       required: true

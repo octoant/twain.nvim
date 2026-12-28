@@ -19,7 +19,9 @@
   "packages": {
     ".": {
       "changelog-path": "CHANGELOG.md",
-      "extra-files": []
+      "extra-files": [
+        ".github/ISSUE_TEMPLATE/bug_report.yml"
+      ]
     }
   }
 }
