@@ -3,6 +3,7 @@
 [![CI](https://github.com/octoant/twain.nvim/actions/workflows/ci.yml/badge.svg)](https://github.com/octoant/twain.nvim/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/octoant/twain.nvim)](https://github.com/octoant/twain.nvim/releases)
 ![Neovim](https://img.shields.io/badge/Neovim-0.12%2B-57A143?logo=neovim&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Brackets and quotes for Neovim that know where they belong.
 
