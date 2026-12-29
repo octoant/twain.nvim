@@ -112,6 +112,6 @@ every rule and handler has a name you can turn off.
 If twain saves you keystrokes, you can
 [buy me a coffee](https://buymeacoffee.com/octoant).
 
-## ## License
+## License
 
 [MIT](LICENSE)
