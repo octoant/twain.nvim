@@ -1,0 +1,201 @@
+*twain.txt*        Brackets and quotes that know where they belong
+
+==============================================================================
+CONTENTS                                                      *twain-contents*
+
+  1. Introduction ....................................... |twain-introduction|
+  2. Setup ..................................................... |twain-setup|
+  3. Behaviors and rules ....................................... |twain-rules|
+  4. Languages ............................................. |twain-languages|
+  5. API ......................................................... |twain-api|
+  6. Context ................................................. |twain-context|
+  7. Commands ............................................... |twain-commands|
+
+==============================================================================
+1. INTRODUCTION                                           *twain-introduction*
+
+twain inserts the closing bracket or quote only where it belongs, steps
+over only the closing characters it inserted itself, and makes <CR> and <BS>
+aware of the language. One mechanism handles every key; small named rules
+and handlers make the decisions; each language adds its own parts.
+
+Requires Neovim >= 0.12. With a treesitter parser for the buffer the
+decisions about strings and comments are exact; without one twain falls
+back to the text.
+
+==============================================================================
+2. SETUP                                                         *twain-setup*
+
+>lua
+    require("twain").setup({
+      disable = {},              -- names of rules, handlers, behaviors
+      languages = {},            -- filetypes it works in: "lua", rust = {...}
+      keys = { wrap = "<M-e>", cr = true, bs = true, space = true },
+    })
+<
+`setup()` stores the options; the keys are mapped on the first |InsertEnter|
+or |CmdlineEnter|. Calling it again replaces the options as a whole. An
+unknown option is reported and ignored; a value of the wrong type is an
+error that names the option.
+
+{{OPTIONS}}
+
+==============================================================================
+3. BEHAVIORS AND RULES                                           *twain-rules*
+
+Every name below can go in `disable`.
+
+Behaviors:
+  fly                 a closing bracket jumps to the one twain inserted at
+                      the start of the next line
+  space               <Space> between brackets pads both sides
+  fast_wrap           the `keys.wrap` key moves the closing bracket after the
+                      next expression
+  cmdline             pairs on the `:` command line
+
+Rules (the closing character is not inserted when):
+  escaped             the character is escaped
+  quote_in_text       a quote is typed inside a string or comment
+  quote_after_word    a quote follows an identifier that is not a string
+                      prefix of the language
+  prose_apostrophe    `'` in prose filetypes
+  lifetime            `'` after `&` or `<` in Rust
+  generics            `<` not after a type name or a path
+  include             in C, `<` only after `#include`
+  closures            `|` where no closure can start (Rust, Ruby)
+  next_char           the next character is not whitespace, a closing
+                      bracket, `,` `;` `:` `>`, or the closing quote
+  balance             a closing character on the line waits for this one
+  balance_block       the same across up to 100 lines around the cursor
+
+Handlers:
+  triple_quotes       `""` + `"` gives `"""|"""`; <BS> deletes it while empty
+  fence               a third backtick at line start opens a markdown fence
+  blocks              `{%` gives `{% | %}` (Jinja), `<%` gives `<%| %>` (ERB);
+                      <BS> deletes an empty one
+  split_string        <CR> inside a one-line string splits it in two
+  close_block         <CR> after `then`, `do`, `def`, ... adds `end`
+  close_doc_comment   <CR> after `/**` adds ` */`
+  close_tag           `>` that ends an opening tag adds the closing tag
+  split_tag           <CR> between two tags splits them
+Each takes its values from the language at the cursor (|twain-languages|).
+
+Rules run in order: the shared rules about what the character means, the
+language's rules, the shared rules about where it is typed. The first rule
+that answers wins; with no answer the pair goes in.
+
+==============================================================================
+4. LANGUAGES                                                 *twain-languages*
+
+A language is a table in `lua/twain/languages/<name>.lua`, loaded the first
+time a buffer of that filetype needs it. It holds data only: twain has the
+mechanisms, the language the values they use. Fields, all optional:
+
+  filetypes           other filetypes that share it |twain-filetypes|
+  pairs               extra pairs: `{ ["<"] = ">" }`; fast wrap moves their
+                      closers too
+  rules               when its characters pair, by name:
+                        `generics = { char = "<", after = { "%u[%w_]*$" } }`
+                      `after`, `not_after`, `always_after` are Lua patterns
+                      over the text before the cursor; `always_after` wins.
+                      A function |twain-rule| also works.
+  string_prefixes     quote -> identifiers allowed before it, or "*"
+  raw_string_prefixes prefixes of raw strings, which <CR> does not split
+  triple_quotes       quotes that make triple-quoted strings
+  string_concat       `{ operator, quotes? }`: <CR> in a string splits it
+  block_end           `{ text, after, not_after? }`: <CR> after a line that
+                      matches `after` adds `text` below
+  doc_comment         `{ open, leader, close }`: <CR> after `/**` adds ` */`
+  blocks              `{ { open = "{% ", close = " %}" } }`: typed at once
+  fences              `{ "```" }`: opens a fenced block at line start
+  tags                `{ void?, fragments?, after_word?, comment? }`:
+                        void        elements with no closing tag (`br`)
+                        fragments   `<>` gets `</>` (JSX)
+                        after_word  false: `f<T>` is not a tag
+                        comment     `{ "<!--", "-->" }` without a parser
+  triggers            characters that only run the `open` handlers; those
+                      of `blocks` and `tags` are added
+  open                |twain-handler| list: typing an opening character
+  enter               |twain-handler| list: <CR>
+  backspace           |twain-handler| list: <BS>
+
+Nothing is on until `languages` in the options lists it, like the parsers
+nvim-treesitter installs:
+  `"rust"` or `rust = true`     on, with the built-in language (if any)
+  `rust = { ... }`            on, the table merged over the built-in language
+                            (tables deep-merged, lists replaced), or a
+                            language of your own
+  not listed or `false`       twain is off in that filetype
+Prompt buffers (pickers, input boxes) are always off.
+
+Every value can be changed in the options:
+`html = { tags = { void = {...} } }` replaces the list, and
+`java = { rules = { generics = false } }` drops a rule.
+
+                                                             *twain-filetypes*
+A language lists the filetypes that share it in `filetypes`; listing the
+language turns them on too. A filetype named on its own wins
+(`{ "jinja", twig = false }`), and `jinja = { filetypes = {...} }` replaces
+the list. Built in:
+  typescript    typescriptreact
+  javascript    javascriptreact
+  c, cpp        objc, objcpp
+  tex           plaintex
+  jinja         jinja2, htmldjango, twig, liquid, nunjucks
+  prose         text, gitcommit, rst, org, norg, mail
+The `:` command line does not depend on it: turn it off with `disable`.
+
+                                                            *twain-injections*
+With a treesitter parser the language at the cursor decides, not the buffer's
+filetype: a ```rust block in Markdown gets the Rust parts, `lua << EOF` in
+Vim script the Lua ones. The embedded language has to be listed too; when it
+is not, the buffer's language applies there. Keys an embedded language adds
+(`<`, `|`) are mapped in the buffer once a block of it shows up.
+
+For keys of your own, `require("twain.keycodes")` gives left(n),
+right(n), lua(code), CR, BS, DEL and SPLIT: cursor moves that keep undo whole.
+
+==============================================================================
+5. API                                                             *twain-api*
+
+                                                                  *twain-rule*
+A rule is `{ name = string, rule = fun(ctx): boolean? }`: `true` pairs,
+`false` does not, `nil` has no opinion.
+
+                                                               *twain-handler*
+A handler is `{ name = string, handle = fun(ctx): string? }`: the keys to
+type instead of the key, or `nil`.
+
+{{API}}
+
+==============================================================================
+6. CONTEXT                                                     *twain-context*
+
+What rules and handlers get as `ctx`:
+
+  open, close         the character typed and its closing one ("" for a key)
+  kind                "bracket", "quote" or "key" (<CR>, <BS>)
+  before, after       line text before and after the cursor
+  prev, next          the characters around the cursor
+  word                the identifier right before the cursor
+  filetype, language  the filetype and its language
+  syntax              "string", "comment" or false (treesitter, lazy)
+  has_parser          whether the buffer has a parser (lazy)
+  string_quote        the quote of the one-line string at the cursor (lazy)
+  lines_above         up to 100 lines above the cursor line (lazy)
+  lines_below         up to 100 lines below the cursor line (lazy)
+
+Lazy fields are computed on first access.
+
+==============================================================================
+7. COMMANDS                                                   *twain-commands*
+
+:Twain [toggle|enable|disable]                                        *:Twain*
+    Everywhere (`vim.g.twain`).
+:Twain! [toggle|enable|disable]
+    The current buffer only (`vim.b.twain`).
+
+`:checkhealth twain` shows the options in effect, the languages, and warns
+when something else maps the bracket keys.
+
+ vim:tw=78:ts=8:ft=help:norl:
