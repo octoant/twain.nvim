@@ -208,6 +208,21 @@ case("wrap a call chain", {
   keys = "(<M-e>",
   after = "(‸foo.bar(x)), y",
 })
+case("wrap a Cyrillic identifier", {
+  before = "‸привет, y",
+  keys = "(<M-e>",
+  after = "(‸привет), y",
+})
+case("wrap a mixed Unicode call chain", {
+  before = "‸café.名字(x), y",
+  keys = "(<M-e>",
+  after = "(‸café.名字(x)), y",
+})
+case("wrap a multibyte operator without splitting it", {
+  before = "‸→ y",
+  keys = "(<M-e>",
+  after = "(‸→) y",
+})
 case("wrap a string", {
   before = '‸"abc" + 1',
   keys = "(<M-e>",

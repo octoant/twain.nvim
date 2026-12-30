@@ -101,6 +101,17 @@ local function expression_end(text, start)
       last = word_end
     elseif OPENING[text:sub(last + 1, last + 1)] and last >= start then
       last = group_end(text, last + 1)
+    elseif (text:byte(last + 1) or 0) >= 128 then
+      -- Keep byte offsets for the buffer API, but classify the whole
+      -- character. Neovim uses classes 0 and 1 for blanks/punctuation,
+      -- 3 for emoji, and the other word classes for letters and ideographs.
+      local char = vim.fn.strcharpart(text:sub(last + 1), 0, 1, 1)
+      local class = vim.fn.charclass(char)
+      if class >= 2 and class ~= 3 then
+        last = last + #char
+      else
+        return last < start and last + #char or last
+      end
     else
       return math.max(last, start)
     end
