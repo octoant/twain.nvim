@@ -1,5 +1,7 @@
 -- :Twain [toggle|enable|disable], with ! for the current buffer only.
-if vim.g.loaded_twain then return end
+if vim.g.loaded_twain then
+  return
+end
 vim.g.loaded_twain = true
 
 local ACTIONS = { "toggle", "enable", "disable" }

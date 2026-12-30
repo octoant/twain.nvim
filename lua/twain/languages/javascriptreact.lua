@@ -11,8 +11,8 @@
 local javascriptreact = vim.tbl_deep_extend("force", vim.deepcopy(require("twain.languages.javascript")), {
   tags = {
     void = vim.deepcopy(require("twain.languages.html").tags.void),
-    fragments = true,    -- `<>` gets `</>`
-    after_word = false,  -- `f<T>`, `a<b>c` are not tags
+    fragments = true, -- `<>` gets `</>`
+    after_word = false, -- `f<T>`, `a<b>c` are not tags
   },
 })
 

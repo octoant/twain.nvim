@@ -82,7 +82,7 @@ local function by_filetype(languages)
   local result = {}
   for key, language in pairs(languages) do
     if type(key) == "number" then
-      if result[language] == nil then  -- a named entry wins
+      if result[language] == nil then -- a named entry wins
         result[language] = true
       end
     else
@@ -96,9 +96,7 @@ end
 M.schema = {
   disable = {
     type = function(value)
-      local is_string = function(name)
-        return type(name) == "string"
-      end
+      local is_string = function(name) return type(name) == "string" end
       return vim.islist(value) and vim.iter(value):all(is_string), "a list of names"
     end,
     default = {},
@@ -129,7 +127,7 @@ M.schema = {
         • `rust = { ... }`: on, with the table deep-merged over the built-in
           language: tables merge, lists replace, `false` removes an entry;
         • `rust = false`: off, even when the name is also in the list.
-    ]]
+    ]],
   },
 
   keys = {
@@ -142,6 +140,7 @@ M.schema = {
       space = true,
     },
     fields = {
+      -- stylua: ignore
       wrap = function(value)
         return value == false or type(value) == "string", 'a key like "<M-e>" or false'
       end,
@@ -165,7 +164,7 @@ M.schema = {
 --- The options in use, read through the module's `__index`. The same
 --- table for the whole session: `setup()` fills it in place.
 ---@type twain.Config
-local options = {}  ---@diagnostic disable-line: missing-fields
+local options = {} ---@diagnostic disable-line: missing-fields
 
 --- `config.disable` as a set: the engine asks it for every rule on every
 --- key press.
@@ -232,10 +231,13 @@ end
 ---@return boolean
 function M.is_on(name) return not off[name] end
 
-do M.setup() end
+do
+  M.setup()
+end
 
 return setmetatable(M, {
   __index = options,
+  -- stylua: ignore
   __newindex = function(_, name)
     error(("twain.config: '%s' is read-only, change it through setup()"):format(name), 2)
   end,

@@ -42,7 +42,7 @@ case("do |x| adds end", {
   ]],
 })
 case("modifier if: no end", {
-  before =[[
+  before = [[
     y if x‸
   ]],
   keys = "<CR>z",

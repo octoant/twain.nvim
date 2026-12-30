@@ -84,7 +84,7 @@ local function body(lines, indent)
       out[#out + 1] = indent .. ">" .. fence
       in_code = true
     elseif line == "```" and in_code then
-      out[#out + 1] = "<"  -- the end of a code block is in the first column
+      out[#out + 1] = "<" -- the end of a code block is in the first column
       in_code = false
     elseif line == "" then
       out[#out + 1] = ""

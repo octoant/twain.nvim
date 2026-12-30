@@ -7,10 +7,10 @@
 
 ---@type twain.Language
 local tex = {
-  filetypes = { "plaintex" },  -- also turned on by listing "tex"
+  filetypes = { "plaintex" }, -- also turned on by listing "tex"
   pairs = { ["$"] = "$" },
   rules = {
-    prose_apostrophe = { char = "'", after = {} },  -- `'` never starts a string in prose
+    prose_apostrophe = { char = "'", after = {} }, -- `'` never starts a string in prose
   },
 }
 

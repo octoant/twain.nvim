@@ -9,7 +9,7 @@
 
 ---@type twain.Language
 local jinja = {
-  filetypes = { "jinja2", "htmldjango", "twig", "liquid", "nunjucks" },  -- also turned on by listing "jinja"
+  filetypes = { "jinja2", "htmldjango", "twig", "liquid", "nunjucks" }, -- also turned on by listing "jinja"
   blocks = {
     { open = "{% ", close = " %}" },
     { open = "{# ", close = " #}" },

@@ -17,9 +17,7 @@ local M = {}
 ---@param level integer a `vim.log.levels` value
 ---@param msg string a format string for `string.format`
 ---@param ... any its arguments
-local function notify(level, msg, ...)
-  vim.notify(msg:format(...), level, { title = "twain.nvim" })
-end
+local function notify(level, msg, ...) vim.notify(msg:format(...), level, { title = "twain.nvim" }) end
 
 --- Something the user may want to know, such as twain turned on or off.
 ---@param msg string

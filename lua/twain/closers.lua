@@ -29,9 +29,7 @@ end
 --- Tracks the closing character at (row, col), in the current buffer.
 ---@param row integer 0-based
 ---@param col integer 0-based
-function M.track_at(row, col)
-  vim.api.nvim_buf_set_extmark(0, NAMESPACE, row, col, { right_gravity = true })
-end
+function M.track_at(row, col) vim.api.nvim_buf_set_extmark(0, NAMESPACE, row, col, { right_gravity = true }) end
 
 --- Tracks the closing character right after the cursor. Runs through `<Cmd>`
 --- after the pair was inserted: an expression mapping may not touch the
@@ -41,9 +39,7 @@ function M.track() M.track_at(cursor()) end
 --- Keys that track the closing character after the cursor, to append after
 --- the keys inserting a pair.
 ---@return string
-function M.track_keys()
-  return require("twain.keycodes").lua("require('twain.closers').track()")
-end
+function M.track_keys() return require("twain.keycodes").lua("require('twain.closers').track()") end
 
 --- The mark of the tracked `close` at (row, col), if there is one: the
 --- character there must be `close` and a mark must sit right before it. A
@@ -113,9 +109,7 @@ function M.jump_past(row, col) vim.api.nvim_win_set_cursor(0, { row + 1, col + 1
 function M.setup()
   vim.api.nvim_create_autocmd("InsertLeave", {
     group = vim.api.nvim_create_augroup(AUGROUP, { clear = true }),
-    callback = function(event)
-      vim.api.nvim_buf_clear_namespace(event.buf, NAMESPACE, 0, -1)
-    end,
+    callback = function(event) vim.api.nvim_buf_clear_namespace(event.buf, NAMESPACE, 0, -1) end,
   })
 end
 

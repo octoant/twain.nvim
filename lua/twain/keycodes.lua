@@ -8,7 +8,7 @@
 --- its keys from here for the same reason.
 local M = {}
 
-local LEFT  = vim.keycode("<C-g>U<Left>")
+local LEFT = vim.keycode("<C-g>U<Left>")
 local RIGHT = vim.keycode("<C-g>U<Right>")
 
 --- Moves the cursor `n` characters left (default 1) without breaking undo.
@@ -29,9 +29,9 @@ function M.right(n) return RIGHT:rep(n or 1) end
 function M.lua(code) return vim.keycode("<Cmd>lua " .. code .. "<CR>") end
 
 --- Keys as typed, for handlers that return them.
-M.CR    = vim.keycode("<CR>")
-M.BS    = vim.keycode("<BS>")
-M.DEL   = vim.keycode("<Del>")
+M.CR = vim.keycode("<CR>")
+M.BS = vim.keycode("<BS>")
+M.DEL = vim.keycode("<Del>")
 M.SPACE = " "
 
 --- Expands an Insert-mode abbreviation, as a typed <Space> would.

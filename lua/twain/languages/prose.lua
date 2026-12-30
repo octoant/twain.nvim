@@ -7,9 +7,9 @@
 
 ---@type twain.Language
 local prose = {
-  filetypes = { "text", "gitcommit", "rst", "org", "norg", "mail" },  -- also turned on by listing "prose"
+  filetypes = { "text", "gitcommit", "rst", "org", "norg", "mail" }, -- also turned on by listing "prose"
   rules = {
-    prose_apostrophe = { char = "'", after = {} },  -- `'` never starts a string in prose
+    prose_apostrophe = { char = "'", after = {} }, -- `'` never starts a string in prose
   },
 }
 

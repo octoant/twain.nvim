@@ -35,7 +35,7 @@ local M = {}
 ---@type twain.Rule
 local function escaped(ctx)
   if text.escaped(ctx.before) then
-   return false
+    return false
   end
 end
 
@@ -64,9 +64,7 @@ end
 ---@param list string[]|"*"|nil
 ---@param value string
 ---@return boolean
-local function contains(list, value)
-  return list == "*" or (type(list) == "table" and vim.tbl_contains(list, value))
-end
+local function contains(list, value) return list == "*" or (type(list) == "table" and vim.tbl_contains(list, value)) end
 
 --- Right after an identifier a quote is an apostrophe (`don't`) or a prime
 --- (`x'` in Haskell or maths), so it does not pair. The exception is an
@@ -87,8 +85,8 @@ end
 --- first, before the rules of the language.
 ---@type twain.NamedRule[]
 M.meaning = {
-  { name = "escaped",          rule = escaped },
-  { name = "quote_in_text",    rule = quote_in_text },
+  { name = "escaped", rule = escaped },
+  { name = "quote_in_text", rule = quote_in_text },
   { name = "quote_after_word", rule = quote_after_word },
 }
 
@@ -180,8 +178,8 @@ end
 --- last, after the rules of the language.
 ---@type twain.NamedRule[]
 M.position = {
-  { name = "next_char",     rule = next_char },
-  { name = "balance",       rule = balance },
+  { name = "next_char", rule = next_char },
+  { name = "balance", rule = balance },
   { name = "balance_block", rule = balance_block },
 }
 

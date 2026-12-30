@@ -12,7 +12,16 @@ for _, spec in ipairs(specs) do
   local name = spec:sub(#root + 2)
   if not pattern or name:find(pattern, 1, true) then
     local result = vim
-      .system({ nvim, "--headless", "--clean", "-u", "NONE", "-l", root .. "/tests/harness.lua", spec }, { text = true })
+      .system({
+        nvim,
+        "--headless",
+        "--clean",
+        "-u",
+        "NONE",
+        "-l",
+        root .. "/tests/harness.lua",
+        spec,
+      }, { text = true })
       :wait()
     local out = (result.stdout or "") .. (result.stderr or "")
     local passed, failed, skipped = out:match("RESULT (%d+) (%d+) (%d+)")

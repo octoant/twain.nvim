@@ -48,7 +48,13 @@ local COMMENT_TYPES = { "comment" }
 --- f-string, `${x}` in a template literal, the space between the adjacent
 --- literals of a `concatenated_string` (`"a" "b"`). Found before the string
 --- around them, they make the cursor count as code.
-local CODE_TYPES = { "interpolation", "substitution", "template_substitution", "format_expression", "concatenated" }
+local CODE_TYPES = {
+  "interpolation",
+  "substitution",
+  "template_substitution",
+  "format_expression",
+  "concatenated",
+}
 --- How many ancestors of the node at the cursor are looked at. A string or
 --- comment is always close to the leaves; going further up would only find
 --- statements and blocks, and cost time.
@@ -100,13 +106,14 @@ local function syntax_at_cursor()
   while node and depth < MAX_DEPTH do
     local node_type = node:type()
     if type_matches(node_type, CODE_TYPES) then
-      return nil, true  -- `{...}` inside an f-string or a template is code again
+      return nil, true -- `{...}` inside an f-string or a template is code again
     elseif type_matches(node_type, COMMENT_TYPES) then
       return "comment", true
     elseif type_matches(node_type, STRING_TYPES) then
       -- `string_content` sits inside `string`: the quotes belong to the outer
       -- node, so climb to the last ancestor that is still a string
       local parent = node:parent()
+      -- stylua: ignore
       while
         parent
         and type_matches(parent:type(), STRING_TYPES)
@@ -227,6 +234,7 @@ local LAZY = {
 local function new(pair, filetype, language, line, col)
   local open, close = pair:sub(1, 1), pair:sub(2, 2)
   local before, after = line:sub(1, col), line:sub(col + 1)
+  -- stylua: ignore
   local ctx = {
     open     = open,
     close    = close,

@@ -11,16 +11,16 @@
 
 ---@type twain.Language
 local c = {
-  filetypes = { "objc" },  -- also turned on by listing "c"
+  filetypes = { "objc" }, -- also turned on by listing "c"
   pairs = {
-    ["<"] = ">"
+    ["<"] = ">",
   },
   string_prefixes = {
     ['"'] = { "u8", "u", "U", "L" },
     ["'"] = { "u8", "u", "U", "L" },
   },
   rules = {
-    include = { char = "<", after = { "^%s*#%s*include%s*$" } },  -- `<` only in `#include <`
+    include = { char = "<", after = { "^%s*#%s*include%s*$" } }, -- `<` only in `#include <`
   },
   string_concat = { operator = "", quotes = { '"' } },
   doc_comment = { open = { "/**", "/*" }, leader = " * ", close = " */" },

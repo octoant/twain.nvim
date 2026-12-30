@@ -26,10 +26,10 @@ local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h")
 vim.opt.rtp:prepend(root)
 vim.cmd("runtime plugin/twain.lua")
 vim.cmd("filetype plugin indent on")
-vim.o.expandtab  = true
+vim.o.expandtab = true
 vim.o.shiftwidth = 2
 vim.o.autoindent = true
-vim.o.showmode   = false
+vim.o.showmode = false
 -- Without an InsertCharPre autocmd Neovim inserts plain characters waiting in
 -- typeahead as one batch after a mapped key that follows them: feedkeys() is
 -- not how a person types. Completion plugins define one anyway.

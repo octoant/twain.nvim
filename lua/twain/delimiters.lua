@@ -10,6 +10,8 @@ M.BRACKETS = { ["("] = ")", ["["] = "]", ["{"] = "}" }
 ---@type table<string, true> quotes, each its own closing character
 M.QUOTES = { ['"'] = true, ["'"] = true, ["`"] = true }
 
+-- stylua: ignore
+
 --- Whether `pair` is one of the shared bracket pairs: "()", "[]" or "{}".
 ---@param pair string
 ---@return boolean

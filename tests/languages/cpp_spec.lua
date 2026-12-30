@@ -39,7 +39,7 @@ case("<CR> splits a string", {
   ]],
   parser = "cpp",
 })
-case( "<CR> in a raw string does not split", {
+case("<CR> in a raw string does not split", {
   before = 'auto s = R"(abc‸def)";',
   keys = "<CR>",
   after = 'auto s = R"(abc\n‸def)";',

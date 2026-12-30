@@ -2,7 +2,7 @@ filetype("markdown")
 case("``` opens a fence", {
   before = "‸",
   keys = "```",
-  after = "```‸\n```"
+  after = "```‸\n```",
 })
 case("apostrophe in a word", {
   before = "‸",

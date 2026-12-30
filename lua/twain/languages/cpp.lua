@@ -12,16 +12,16 @@
 
 ---@type twain.Language
 local cpp = {
-  filetypes = { "objcpp" },  -- also turned on by listing "cpp"
+  filetypes = { "objcpp" }, -- also turned on by listing "cpp"
   pairs = { ["<"] = ">" },
-  raw_string_prefixes = { "R", "u8R", "uR", "UR", "LR" },  -- <CR> does not split `R"(...)"`
+  raw_string_prefixes = { "R", "u8R", "uR", "UR", "LR" }, -- <CR> does not split `R"(...)"`
   string_prefixes = {
     ['"'] = { "R", "u8", "u", "U", "L", "u8R", "uR", "UR", "LR" },
     ["'"] = { "u8", "u", "U", "L" },
   },
   rules = {
-    include = { char = "<", always_after = { "^%s*#%s*include%s*$" } },      -- `#include <`
-    generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } },  -- `List<`, `std::vector<`
+    include = { char = "<", always_after = { "^%s*#%s*include%s*$" } }, -- `#include <`
+    generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } }, -- `List<`, `std::vector<`
   },
   string_concat = { operator = "", quotes = { '"' } },
   doc_comment = { open = { "/**", "/*" }, leader = " * ", close = " */" },

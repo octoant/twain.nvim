@@ -24,9 +24,7 @@ local PAIRS = vim.tbl_extend("error", delimiters.BRACKETS, { ['"'] = '"', ["'"] 
 --- Whether twain works on the command line now: a `:` line, `cmdline`
 --- not disabled, and twain not turned off everywhere.
 ---@return boolean
-local function active()
-  return vim.fn.getcmdtype() == ":" and config.is_on("cmdline") and vim.g.twain ~= false
-end
+local function active() return vim.fn.getcmdtype() == ":" and config.is_on("cmdline") and vim.g.twain ~= false end
 
 --- An opening character or quote typed on the command line: steps over the
 --- same quote, or pairs when the rules allow.
