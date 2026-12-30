@@ -87,7 +87,7 @@ body:
     attributes:
       label: twain version
       description: The release tag, or the commit if you track main.
-      placeholder: v0.8.0  # x-release-please-version
+      placeholder: v0.9.0  # x-release-please-version
     validations:
       required: true
 
