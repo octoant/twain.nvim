@@ -70,7 +70,7 @@ function M.open(open, close)
     if text.escaped(ctx.before) then
       return open
     end
-    return keycodes.right()  -- a quote right before the same quote steps over it
+    return keycodes.right() -- a quote right before the same quote steps over it
   end
   local keys = engine.handle("open", ctx)
   if keys then

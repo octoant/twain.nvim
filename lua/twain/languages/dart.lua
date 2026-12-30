@@ -9,7 +9,7 @@
 local dart = {
   pairs = { ["<"] = ">" },
   rules = {
-    generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } },  -- `List<`, `std::vector<`
+    generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } }, -- `List<`, `std::vector<`
   },
   string_concat = { operator = "+" },
   doc_comment = { open = { "/**", "/*" }, leader = " * ", close = " */" },

@@ -66,6 +66,8 @@ local function rules_for(filetype)
   end)
 end
 
+-- stylua: ignore
+
 --- The module holding the shared handlers of each phase (its `builtin`
 --- list), run after the language's own handlers. Required on first use.
 ---@type table<twain.Phase, string?>
@@ -151,6 +153,8 @@ function M.decide(ctx)
   local answer = first_answer(rules_for(ctx.filetype), "rule", ctx)
   return answer == nil or answer
 end
+
+-- stylua: ignore
 
 --- The keys the first handler of a phase wants for a context, or nil when
 --- no handler takes the key and it does what it usually does (pair, step

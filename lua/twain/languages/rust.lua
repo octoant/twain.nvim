@@ -21,11 +21,17 @@ local rust = {
     ["'"] = { "b" },
   },
   rules = {
-    lifetime = { char = "'", not_after = { "[&<]$" } },                      -- `&'a`, `<'a>`
-    generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } },  -- `List<`, `std::vector<`
-    closures = {  -- `|` where a closure may start; elsewhere an operator (`a | b`)
+    lifetime = { char = "'", not_after = { "[&<]$" } }, -- `&'a`, `<'a>`
+    generics = { char = "<", after = { "%f[%w_]%u[%w_]*$", "::[%w_]*$" } }, -- `List<`, `std::vector<`
+    closures = { -- `|` where a closure may start; elsewhere an operator (`a | b`)
       char = "|",
-      after = { "^%s*$", "[%(,={:]%s*$", "%f[%w_]do%s*$", "%f[%w_]move%s*$", "%f[%w_]return%s*$" },
+      after = {
+        "^%s*$",
+        "[%(,={:]%s*$",
+        "%f[%w_]do%s*$",
+        "%f[%w_]move%s*$",
+        "%f[%w_]return%s*$",
+      },
     },
   },
 }

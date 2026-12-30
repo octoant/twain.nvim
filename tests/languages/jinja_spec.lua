@@ -1,5 +1,12 @@
 -- jinja and its family: jinja2, htmldjango, twig, liquid, nunjucks
-for _, filetype in ipairs({ "jinja", "jinja2", "htmldjango", "twig", "liquid", "nunjucks" }) do
+for _, filetype in ipairs({
+  "jinja",
+  "jinja2",
+  "htmldjango",
+  "twig",
+  "liquid",
+  "nunjucks",
+}) do
   case("{% tag", {
     before = "‸",
     keys = "{%x",

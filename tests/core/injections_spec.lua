@@ -175,9 +175,7 @@ case("lua heredoc in vim: { pairs", {
 
 -- A block that appears after the buffer was opened maps its keys then
 if has_parser("markdown") and has_parser("c") then
-  local function maps_less_than()
-    return vim.fn.maparg("<", "i", false, true).buffer == 1
-  end
+  local function maps_less_than() return vim.fn.maparg("<", "i", false, true).buffer == 1 end
   setup({ languages = { "markdown", "c" } })
   vim.cmd("enew!")
   vim.bo.filetype = "markdown"

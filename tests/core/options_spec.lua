@@ -1,7 +1,16 @@
 -- `languages`: nothing on unless listed; names, tables, false and groups.
 local languages = require("twain.languages")
 
-setup({ languages = { "lua", "typescript", "jinja", "prose", twig = false, python = { triple_quotes = { '"' } } } })
+setup({
+  languages = {
+    "lua",
+    "typescript",
+    "jinja",
+    "prose",
+    twig = false,
+    python = { triple_quotes = { '"' } },
+  },
+})
 case("listed by name", {
   before = "‸",
   keys = "(",
@@ -44,11 +53,7 @@ case("group: prose turns on gitcommit", {
   after = "(‸)",
   filetype = "gitcommit",
 })
-check(
-  "enabled() lists the members",
-  vim.tbl_contains(languages.enabled(), "htmldjango"),
-  languages.enabled()
-)
+check("enabled() lists the members", vim.tbl_contains(languages.enabled(), "htmldjango"), languages.enabled())
 check(
   "builtin() lists groups and members",
   vim.tbl_contains(languages.builtin(), "prose") and vim.tbl_contains(languages.builtin(), "twig")
@@ -80,7 +85,11 @@ check(
 )
 
 -- a language's values come through `languages.<name>`
-setup({ languages = { java = { rules = { generics = { after = { "%f[%w_]%a[%w_]*$" } } } } } })
+setup({
+  languages = {
+    java = { rules = { generics = { after = { "%f[%w_]%a[%w_]*$" } } } },
+  },
+})
 case("rule data merged over the built-in", {
   before = "‸",
   keys = "list<",
@@ -115,8 +124,7 @@ case("a list replaces the built-in one", {
   filetype = "html",
 })
 setup({ languages = { lua = { block_end = { after = { "%f[%w_]then$" } } } } })
-case(
-  "block_end values merged over the built-in", {
+case("block_end values merged over the built-in", {
   before = [[
     for i = 1, 2 do‸
   ]],
@@ -127,14 +135,23 @@ case(
   ]],
   filetype = "lua",
 })
-setup({ languages = { zig = { string_concat = { operator = "++" }, block_end = { text = "}", after = { "{$" } } } } })
+setup({
+  languages = {
+    zig = {
+      string_concat = { operator = "++" },
+      block_end = { text = "}", after = { "{$" } },
+    },
+  },
+})
 case("a language of your own with data only", {
   before = "x = ‸",
   keys = "a",
   after = "x = a‸",
   filetype = "zig",
 })
-setup({ languages = { jinja = { blocks = { { open = "{{ ", close = " }}" } } } } })
+setup({
+  languages = { jinja = { blocks = { { open = "{{ ", close = " }}" } } } },
+})
 case("blocks: a list of your own", {
   before = "‸",
   keys = "{{x",
@@ -151,7 +168,9 @@ local triggers = { "@" }
 setup({ languages = { jinja = { triggers = triggers } } })
 languages.get("jinja")
 check("triggers: your list is not changed", vim.deep_equal(triggers, { "@" }), triggers)
-setup({ languages = { zig = { filetypes = { "zon" }, pairs = { ["|"] = "|" } } } })
+setup({
+  languages = { zig = { filetypes = { "zon" }, pairs = { ["|"] = "|" } } },
+})
 case("filetypes of your own language", {
   before = "‸",
   keys = "|",

@@ -42,16 +42,12 @@ local owners = {}
 --- their config and it counts as built in.
 ---@param name string
 ---@return boolean
-local function has_module(name)
-  return #vim.api.nvim_get_runtime_file(MODULES:format(name), false) > 0
-end
+local function has_module(name) return #vim.api.nvim_get_runtime_file(MODULES:format(name), false) > 0 end
 
 --- The built-in language named `name`, or `NONE` without a module.
 ---@param name string
 ---@return twain.Language
-local function module(name)
-  return has_module(name) and require("twain.languages." .. name) or NONE
-end
+local function module(name) return has_module(name) and require("twain.languages." .. name) or NONE end
 
 --- The filetypes a listed name also turns on: its built-in language's and
 --- the ones its options add.
@@ -121,10 +117,8 @@ function M.get(filetype)
     else
       local language = vim.tbl_deep_extend("force", {}, builtin(filetype), own == true and {} or own)
       -- A new list: the merge shares the user's own, which must not change
-      language.triggers = vim.list_extend(
-        vim.list_extend({}, language.triggers or {}),
-        require("twain.handlers.open").triggers(language)
-      )
+      language.triggers =
+        vim.list_extend(vim.list_extend({}, language.triggers or {}), require("twain.handlers.open").triggers(language))
       cache[filetype] = language
     end
   end

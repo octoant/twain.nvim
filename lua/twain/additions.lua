@@ -91,7 +91,11 @@ function M.add_rule(name, rule, opts)
   vim.validate("name", name, "string")
   vim.validate("rule", rule, "function")
   opts = opts or {}
-  put(rules, { name = name, fn = for_filetypes(rule, opts.filetypes), before = opts.before })
+  put(rules, {
+    name = name,
+    fn = for_filetypes(rule, opts.filetypes),
+    before = opts.before,
+  })
 end
 
 --- Stores a handler of a phase; see `twain.add_handler()`. Raises an
@@ -105,7 +109,11 @@ function M.add_handler(phase, name, handle, opts)
   vim.validate("name", name, "string")
   vim.validate("handle", handle, "function")
   opts = opts or {}
-  put(handlers[phase], { name = name, fn = for_filetypes(handle, opts.filetypes), before = opts.before })
+  put(handlers[phase], {
+    name = name,
+    fn = for_filetypes(handle, opts.filetypes),
+    before = opts.before,
+  })
 end
 
 --- A new list: `list` with the added rules in their places.
@@ -130,7 +138,10 @@ function M.names()
     end
   end
   table.sort(handler_names)
-  return { rules = vim.tbl_map(function(entry) return entry.name end, rules), handlers = handler_names }
+  return {
+    rules = vim.tbl_map(function(entry) return entry.name end, rules),
+    handlers = handler_names,
+  }
 end
 
 return M

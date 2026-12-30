@@ -65,9 +65,7 @@ end
 ---@param open string
 ---@param close string
 ---@return integer
-function M.unmatched_opens(text, open, close)
-  return M.unmatched_closes(text:reverse(), close, open)
-end
+function M.unmatched_opens(text, open, close) return M.unmatched_closes(text:reverse(), close, open) end
 
 --- The line comment marker of the buffer (`--`, `//`, `#`), read from
 --- 'commentstring' (`-- %s` gives `--`). Nil when 'commentstring' is empty.

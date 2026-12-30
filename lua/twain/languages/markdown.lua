@@ -10,9 +10,9 @@
 ---@type twain.Language
 local markdown = {
   rules = {
-    prose_apostrophe = { char = "'", after = {} },  -- `'` never starts a string in prose
+    prose_apostrophe = { char = "'", after = {} }, -- `'` never starts a string in prose
   },
-  fences = { "```" },  -- the third backtick at the start of a line opens a fenced block
+  fences = { "```" }, -- the third backtick at the start of a line opens a fenced block
 }
 
 return markdown

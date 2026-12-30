@@ -10,9 +10,13 @@
 ---@type twain.Language
 local lua = {
   string_concat = { operator = ".." },
-  block_end = {  -- `end` after a line that opens a block
+  block_end = { -- `end` after a line that opens a block
     text = "end",
-    after = { "%f[%w_]then$", "%f[%w_]do$", "%f[%w_]function%s*[%w_.:]*%s*%b()$" },
+    after = {
+      "%f[%w_]then$",
+      "%f[%w_]do$",
+      "%f[%w_]function%s*[%w_.:]*%s*%b()$",
+    },
   },
 }
 
