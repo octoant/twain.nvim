@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 94 496 324" width="496" height="324" role="img" aria-label="twain.nvim">
+<defs>
+<mask id="m0" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="0" y="0" width="512" height="512" fill="#fff"/><circle cx="342" cy="256" r="166"/><path d="M146 176C106 224 106 288 146 336" fill="none" stroke="#000" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></mask>
+<mask id="m1" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect x="0" y="0" width="512" height="512" fill="#fff"/><path d="M356 176C396 224 396 288 356 336" fill="none" stroke="#000" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/></mask>
+</defs>
+<circle cx="170" cy="256" r="152" fill="#8b5cf6" mask="url(#m0)"/>
+<circle cx="342" cy="256" r="152" fill="#ff5a4f" mask="url(#m1)"/>
+</svg>
